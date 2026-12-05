@@ -6,7 +6,7 @@ window.DATA = {
     "supabaseUrl": "https://pmztawkfhespujhivnol.supabase.co",
     "supabaseKey": "sb_publishable_M4j4bq8sfPjkH-XHyN28gA_2M4S0D8Y",
     "pseudo": "luvubadis★",
-    "citation": "parfois je parle au hasard parfois non",
+    "citation": "haters gonna hate",
     "age": "21 ans",
     "ville": "Lille",
     "pays": "France",
@@ -79,9 +79,9 @@ window.DATA = {
       }
     ],
     "chanson": {
-      "titre": "triple baka",
+      "titre": "Video Project 20",
       "artiste": "Hatsune Miku",
-      "fichier": "audio/hatsune-miku-triple-baka-full--mxaonnfg.mp3"
+      "fichier": "audio/video-project-20-mxay5gj7.m4a"
     },
     "bientot": [
       {
