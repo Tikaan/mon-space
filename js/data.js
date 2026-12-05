@@ -115,7 +115,7 @@ window.DATA = {
       "titre": "mon top 8 d'albums (oui comme le top 8 d'amis)",
       "date": "2026-11-24",
       "cat": "musique",
-      "humeur": "nostalgique",
+      "humeur": "nostalgique ⊹ ࣪ ˖⏱ ୭˚. ᵎ",
       "musique": "Gorillaz – Feel Good Inc.",
       "resume": "choisir son top 8 d'amis c'était un drame diplomatique. choisir son top 8 d'albums, c'est pire.",
       "contenu": "à l'époque de MySpace, choisir son **top 8** d'amis c'était un vrai drame diplomatique. aujourd'hui je m'inflige la même chose avec mes albums préférés. dans le désordre, parce que je refuse de classer :\n\n1. **Olivia Rodrigo – Guts** : olivia la rockstar que tu es.\n2. **Kikuo – Kikuo Miku3** : je suis certain que cet album à changé la trajectoire de ma vie.\n3. **C418 – Volume Alpha** : chacun des sons de cet album réveil un truc en moi.\n4. **Huntrill – Le bruit de la machine à billets** : juste pour le son trop satisfaisant du bruit de la machine à billets qu'il met dans ses sons.\n5. **Pink Pantheress– Fancy That** : La meilleure british oat.\n6. **Avril Lavigne – Let Go** : je ne m'excuserai pas.\n7. **kitty ray – haha, i'm sorry** : c'est un ep mais j'm'en fous cet ep c'est tout ce que j'aime de l'époque early 2010's.\n8. **My Chemical Romance – Three Cheers for Sweet Revenge** : parce que c'est obligatoire.\n\net vous, c'est quoi votre top 8 ? répondez en commentaire, je juge pas (je juge un peu).",
