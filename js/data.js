@@ -45,11 +45,12 @@ window.DATA = {
     ],
     "amis": [
       {
-        "nom": "tom_officiel",
-        "seed": 7
+        "nom": "kolt1lask0",
+        "seed": 7,
+        "photo": "img/91d8f3aeb6652aca924e65624753be-mxaxn9xi.jpg"
       },
       {
-        "nom": "pixel.mimi",
+        "nom": "13_soeurteen_13",
         "seed": 23
       },
       {
