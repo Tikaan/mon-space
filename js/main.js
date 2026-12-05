@@ -81,8 +81,44 @@
 
   /* ---------- morceaux réutilisables ---------- */
   const box = (title, inner, extra = "", id = "") => `<section class="box ${extra}"${id ? ` id="${id}"` : ""}><h2>${title}</h2>${inner}</section>`;
+  /* commentaires : partagés en ligne (Supabase) si configuré, sinon gardés sur l'appareil */
+  let CLOUD = null;
   const localComs = key => store.get(key, []);
-  const allComs = p => [...(p.commentaires || []), ...localComs("sb-com-" + p.slug)];
+  const comCount = p => (p.commentaires || []).length + (CLOUD ? 0 : localComs("sb-com-" + p.slug).length);
+  async function migrateLocal(page, key) {          // les anciens commentaires "locaux" sont envoyés en ligne
+    const loc = localComs(key);
+    if (!loc.length) return;
+    const rest = [];
+    for (const c of loc) { try { await CLOUD.add(page, String(c.auteur).slice(0, 30), String(c.texte).slice(0, 600)); } catch (e) { rest.push(c); } }
+    store.set(key, rest);
+  }
+  function mountComments({ list, count, page, base, form, key, newestFirst, suffix = "" }) {
+    const L = document.getElementById(list), C = document.getElementById(count), F = document.getElementById(form);
+    const nameIn = document.getElementById(form + "-n"), textIn = document.getElementById(form + "-t");
+    let remote = [], failed = false;
+    const draw = () => {
+      const all = [...base, ...remote, ...(CLOUD ? [] : localComs(key))]
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.ts || "").localeCompare(String(b.ts || "")));
+      if (newestFirst) all.reverse();
+      L.innerHTML = comList(all) + (failed ? `<p class="empty">⚠ les commentaires n'ont pas pu être chargés, recharge la page.</p>` : "");
+      C.textContent = `(${all.length}${suffix})`;
+    };
+    draw();
+    if (CLOUD) (async () => { try { await migrateLocal(page, key); remote = await CLOUD.list(page); failed = false; } catch (e) { failed = true; } draw(); })();
+    nameIn.value = store.get("sb-pseudo", "");
+    F.addEventListener("submit", async e => {
+      e.preventDefault();
+      const n = nameIn.value.trim().slice(0, 30), t = textIn.value.trim().slice(0, 600);
+      if (!n || !t) return;
+      store.set("sb-pseudo", n);
+      if (!CLOUD) { const l = localComs(key); l.push({ auteur: n, date: today(), texte: t }); store.set(key, l); textIn.value = ""; draw(); toast("commentaire posté ♥"); return; }
+      const btn = F.querySelector("button");
+      btn.disabled = true; btn.textContent = "envoi…";
+      try { remote.push(await CLOUD.add(page, n, t)); textIn.value = ""; draw(); toast("commentaire posté ♥ tout le monde peut le voir"); }
+      catch (err) { toast("⚠ le commentaire n'a pas pu être envoyé, réessaie"); }
+      btn.disabled = false; btn.textContent = "Poster le commentaire";
+    });
+  }
   function comList(list) {
     if (!list.length) return `<p class="empty">pas encore de commentaire… sois le·la premier·e ✧</p>`;
     return list.map(c => {
@@ -96,19 +132,7 @@
       <label for="${id}-n">Ton pseudo</label><input id="${id}-n" maxlength="30" required autocomplete="nickname">
       <label for="${id}-t">Ton message</label><textarea id="${id}-t" maxlength="600" required></textarea>
       <button class="btn" type="submit">Poster le commentaire</button>
-      <small class="muted">pour l'instant, ton message reste enregistré sur ton appareil uniquement.</small></form>`;
-  function bindComForm(id, key, rerender) {
-    document.getElementById(id).addEventListener("submit", e => {
-      e.preventDefault();
-      const n = document.getElementById(id + "-n").value.trim(), t = document.getElementById(id + "-t").value.trim();
-      if (!n || !t) return;
-      const list = localComs(key);
-      list.push({ auteur: n, date: today(), texte: t });
-      store.set(key, list);
-      rerender();
-      toast("commentaire posté ♥");
-    });
-  }
+      <small class="muted">${CLOUD ? "ton message sera visible par tout le monde ✧" : "pour l'instant, ton message reste enregistré sur ton appareil uniquement."}</small></form>`;
   const playerBox = sub => box("Musique de profil", `<div class="pad player" id="player">
         <button class="play" type="button" id="playbtn" aria-label="Lancer la musique">▶</button>
         <div class="track"><b>${esc(S.chanson.titre)}</b><span>${esc(S.chanson.artiste)}${sub}</span>
@@ -175,13 +199,7 @@
         <section class="box" id="livre-dor"><h2>Livre d'or <span class="h2sub" id="gbcount"></span></h2>
           <div id="gb"></div>${comForm("gbform")}</section>
       </main>`;
-    const drawGb = () => {
-      const list = [...(S.livreDor || []), ...localComs("sb-guestbook")].sort((a, b) => String(b.date).localeCompare(a.date));
-      document.getElementById("gb").innerHTML = comList(list);
-      document.getElementById("gbcount").textContent = `(${list.length} messages)`;
-    };
-    drawGb();
-    bindComForm("gbform", "sb-guestbook", drawGb);
+    mountComments({ list: "gb", count: "gbcount", page: "livre-dor", base: S.livreDor || [], form: "gbform", key: "sb-guestbook", newestFirst: true, suffix: " messages" });
     bindProfile();
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   }
@@ -254,13 +272,17 @@
               <h2><a href="article.html#${esc(p.slug)}">${esc(p.titre)}</a></h2>
               <p class="emeta">${p.humeur ? `<span><b>Humeur :</b> ${esc(p.humeur)}</span>` : ""}${catName(p.cat) ? `<span><b>Catégorie :</b> <a href="blog.html#cat-${esc(p.cat)}">${esc(catName(p.cat))}</a></span>` : ""}${p.musique ? `<span>♫ ${esc(p.musique)}</span>` : ""}</p>
               <p class="sum">${esc(p.resume)}</p>
-              <div class="efoot"><a href="article.html#${esc(p.slug)}">» Lire la suite</a><a href="article.html#${esc(p.slug)}">${allComs(p).length} commentaire(s)</a><span>♥ ${kudosCount(p.slug)} kudos</span></div>
+              <div class="efoot"><a href="article.html#${esc(p.slug)}">» Lire la suite</a><a href="article.html#${esc(p.slug)}" class="ccnt" data-slug="${esc(p.slug)}">${comCount(p)} commentaire(s)</a><span>♥ ${kudosCount(p.slug)} kudos</span></div>
             </div>
           </article>`).join("") : `<section class="box"><p class="empty">aucun article ne correspond… essaie un autre mot ✧</p></section>`}
       </main>`;
     const c = document.getElementById("clear");
     if (c) c.addEventListener("click", () => { state.q = ""; document.getElementById("q").value = ""; if (!location.hash) renderBlog(); });
     document.getElementById("q").value = state.q;
+    if (CLOUD) CLOUD.counts().then(n => document.querySelectorAll(".ccnt").forEach(a => {
+      const p = POSTS.find(x => x.slug === a.dataset.slug);
+      if (p) a.textContent = `${comCount(p) + (n[p.slug] || 0)} commentaire(s)`;
+    })).catch(() => {});
     document.getElementById("playbtn").addEventListener("click", toggleMusic);
     syncPlayer();
     if (h === "archives") document.getElementById("archives").scrollIntoView();
@@ -298,13 +320,7 @@
         <section class="box" id="coms"><h2>Commentaires <span class="h2sub" id="ccount"></span></h2>
           <div id="clist"></div>${comForm("cform")}</section>
       </main>`;
-    const draw = () => {
-      const list = allComs(p);
-      document.getElementById("clist").innerHTML = comList(list);
-      document.getElementById("ccount").textContent = `(${list.length})`;
-    };
-    draw();
-    bindComForm("cform", "sb-com-" + p.slug, draw);
+    mountComments({ list: "clist", count: "ccount", page: p.slug, base: p.commentaires || [], form: "cform", key: "sb-com-" + p.slug });
     document.getElementById("kudos").addEventListener("click", e => {
       const v = !store.get("sb-kudos-" + p.slug, false);
       store.set("sb-kudos-" + p.slug, v);
@@ -387,6 +403,7 @@
   function start(D) {
     S = D.site || {}; S.chanson = S.chanson || { titre: "", artiste: "" };
     CATS = D.categories || [];
+    CLOUD = window.SB.cloud(S);
     POSTS = [...(D.posts || [])].filter(p => p && p.slug).sort((a, b) => String(b.date).localeCompare(a.date));
     let saved = null; try { saved = localStorage.getItem("sb-layout"); } catch (e) {}
     if (!saved && (S.layoutDefaut === "classic" || S.layoutDefaut === "glitter")) setLayout(S.layoutDefaut, true);

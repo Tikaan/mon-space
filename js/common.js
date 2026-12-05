@@ -94,5 +94,30 @@ window.SB = (() => {
     document.head.appendChild(s);
   }
 
-  return { esc, MOIS, dateLong, dateShort, today, okDate, fold, slugify, md, plain, catSvg, sprite, seedOf, serialize, parse, loadData };
+  /* ---------- commentaires partagés (Supabase, voir supabase.sql) ---------- */
+  function cloud(site) {
+    const url = String((site && site.supabaseUrl) || "").trim().replace(/\/+$/, "");
+    const key = String((site && site.supabaseKey) || "").trim();
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !key) return null;
+    const headers = { apikey: key, "Content-Type": "application/json" };
+    if (!key.startsWith("sb_")) headers.Authorization = "Bearer " + key;   // ancienne clé "anon" (JWT)
+    async function req(path, opt = {}) {
+      const r = await fetch(`${url}/rest/v1/${path}`, { cache: "no-store", ...opt, headers: { ...headers, ...(opt.headers || {}) } });
+      if (!r.ok) { const e = new Error("supabase"); e.status = r.status; try { e.msg = (await r.json()).message; } catch (x) {} throw e; }
+      return r.status === 204 ? null : r.json();
+    }
+    const day = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const map = rows => (rows || []).map(r => ({ id: r.id, page: r.page, auteur: r.auteur, texte: r.texte, date: day(r.created_at), ts: r.created_at }));
+    const SEL = "select=id,created_at,page,auteur,texte";
+    return {
+      list: async page => map(await req(`comments?${SEL}&page=eq.${encodeURIComponent(page)}&order=created_at.asc`)),
+      all: async () => map(await req(`comments?${SEL}&order=created_at.desc&limit=1000`)),
+      counts: async () => (await req("comments?select=page&limit=5000")).reduce((o, r) => (o[r.page] = (o[r.page] || 0) + 1, o), {}),
+      add: async (page, auteur, texte) => map(await req("comments", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ page, auteur, texte }) }))[0],
+      del: (id, pass) => req("rpc/supprimer_commentaire", { method: "POST", body: JSON.stringify({ p_id: id, p_pass: pass }) }),
+      setPass: pass => req("rpc/definir_moderation", { method: "POST", body: JSON.stringify({ p_pass: pass }) })
+    };
+  }
+
+  return { cloud, esc, MOIS, dateLong, dateShort, today, okDate, fold, slugify, md, plain, catSvg, sprite, seedOf, serialize, parse, loadData };
 })();

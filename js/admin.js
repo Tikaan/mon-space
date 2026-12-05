@@ -9,6 +9,7 @@
 
   let D = null, sha = null, auth = null, dirty = false, tab = "profil", edit = -1;
   let status = "", lastCommit = "", draftFound = null, localData = null, armed = null, saveT;
+  let modPass = "", coms = null, comsErr = "";     // modération des commentaires partagés
   const autoSlug = new Set();          // articles créés ici : l'adresse suit le titre
   const blobs = {};                    // images envoyées -> aperçu local immédiat
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -222,7 +223,7 @@
   /* ---------- écrans ---------- */
   const TABS = [
     ["profil", "Profil"], ["articles", "Articles"], ["interets", "Intérêts"], ["categories", "Catégories"],
-    ["amis", "Amis (top 8)"], ["bientot", "Bientôt"], ["livre", "Livre d'or"], ["apparence", "Apparence"], ["compte", "Publier & compte"]
+    ["amis", "Amis (top 8)"], ["bientot", "Bientôt"], ["livre", "Livre d'or"], ["coms", "Commentaires"], ["apparence", "Apparence"], ["compte", "Publier & compte"]
   ];
   function render() {
     if (!D) { renderLogin(); return; }
@@ -273,6 +274,7 @@
       </div>`) + box("Blinkies", `<p class="intro">trois ou quatre mots max, elles font 150 × 20 pixels.</p>` +
       listEd("site.blinkies", [{ key: null, label: "Texte de la blinkie" }], () => "nouvelle blinkie", "+ Ajouter une blinkie"));
     if (tab === "compte") return accountView();
+    if (tab === "coms") return comsView();
     return "";
   }
 
@@ -323,6 +325,58 @@
     const pv = $("#preview"); if (!pv || !D.posts[edit]) return;
     pv.innerHTML = SB.md(D.posts[edit].contenu) || `<p class="muted">l'aperçu apparaît ici.</p>`;
     fixImgs(pv);
+  }
+
+  /* ---------- commentaires partagés : réglages + modération ---------- */
+  function comsView() {
+    const C = SB.cloud(D.site);
+    const cfg = box("Commentaires visibles par tout le monde", `
+      <p class="intro">les commentaires et le livre d'or sont stockés sur <b>Supabase</b>. colle ici l'adresse du projet et sa clé publique
+        (Supabase → Project Settings → API Keys → « Publishable key »). ces deux infos sont faites pour être publiques.
+        ${C ? "<b>✓ configuré.</b> pense à publier si tu viens de les changer." : "tant que c'est vide, les commentaires restent sur l'appareil de chaque visiteur."}</p>
+      <div class="form">${F("Adresse du projet (Project URL)", "site.supabaseUrl", { wide: true, help: "ex : https://abcdefghijkl.supabase.co" })}
+        ${F("Clé publique (publishable ou anon)", "site.supabaseKey", { wide: true })}</div>`);
+    if (!C) return cfg;
+    return cfg + box("Modération", `
+      <p class="intro">le <b>mot de passe de modération</b> sert à supprimer des commentaires. la toute première fois, choisis-en un (8 caractères minimum)
+        et clique « Le choisir ». ensuite, tape-le ici chaque fois que tu veux supprimer quelque chose.</p>
+      <div class="actions" style="padding-top:10px">
+        <input id="modpass" type="password" autocomplete="off" placeholder="mot de passe de modération" style="max-width:300px" value="${esc(modPass)}" aria-label="Mot de passe de modération">
+        <button class="btn light" type="button" data-a="setmod">Le choisir (1re fois)</button>
+        <button class="btn" type="button" data-a="loadcoms">Afficher les commentaires</button>
+      </div>
+      <div id="comlist">${comsHtml()}</div>`);
+  }
+  function comsHtml() {
+    if (comsErr) return `<p class="err">${esc(comsErr)}</p>`;
+    if (!coms) return `<p class="note">clique sur « Afficher les commentaires » pour les voir.</p>`;
+    if (!coms.length) return `<p class="note">aucun commentaire pour l'instant.</p>`;
+    const label = pg => pg === "livre-dor" ? "Livre d'or" : ((D.posts.find(p => p.slug === pg) || {}).titre || pg);
+    return `<ul class="plist">${coms.map(c => `<li class="prow"><span class="d">${esc(SB.dateShort(c.date))}</span>
+      <span><b>${esc(c.auteur)}</b> : ${esc(c.texte)}</span><span class="c">${esc(label(c.page))}</span>
+      <span class="b"><button class="btn light" type="button" data-a="delcom" data-id="${c.id}">Supprimer</button></span></li>`).join("")}</ul>`;
+  }
+  const drawComs = () => { const el = $("#comlist"); if (el) el.innerHTML = comsHtml(); };
+  async function comsAction(a, t) {
+    const C = SB.cloud(D.site);
+    if (!C) return;
+    try {
+      if (a === "loadcoms") { comsErr = ""; coms = await C.all(); drawComs(); }
+      if (a === "setmod") {
+        if (modPass.length < 8) { toast("choisis au moins 8 caractères"); return; }
+        toast(await C.setPass(modPass) ? "mot de passe de modération enregistré ✧ garde-le bien" : "un mot de passe de modération existe déjà");
+      }
+      if (a === "delcom") {
+        t.dataset.orig = t.textContent;
+        if (!confirmClick(t, "com" + t.dataset.id, "Vraiment ?")) return;
+        if (!modPass) { toast("tape d'abord le mot de passe de modération"); return; }
+        if (await C.del(+t.dataset.id, modPass)) { coms = coms.filter(c => c.id !== +t.dataset.id); drawComs(); toast("commentaire supprimé"); }
+        else toast("⚠ mot de passe de modération incorrect");
+      }
+    } catch (e) {
+      comsErr = e instanceof TypeError ? "impossible de joindre Supabase (connexion internet ?)" : `Supabase a répondu une erreur ${e.status || ""} ${e.msg || ""} (la table est bien créée ? l'adresse et la clé sont justes ?)`;
+      drawComs();
+    }
   }
 
   function accountView() {
@@ -398,6 +452,7 @@
 
   /* ---------- événements ---------- */
   document.addEventListener("input", e => {
+    if (e.target.id === "modpass") { modPass = e.target.value; return; }
     const p = e.target.dataset && e.target.dataset.p;
     if (!p || !D) return;
     let v = e.target.value;
@@ -461,6 +516,7 @@
     if (a === "logout") { clearAuth(); auth = null; D = null; sha = null; dirty = false; status = ""; render(); toast("déconnecté"); }
     if (a === "login") { if (dirty && !confirmClick(t, "login", "Modifs non publiées : continuer ?")) return; D = null; render(); }
     if (a === "offline") { auth = null; D = normalize(clone(localData)); sha = null; dirty = false; checkDraft(); render(); }
+    if (a === "loadcoms" || a === "setmod" || a === "delcom") { comsAction(a, t); return; }
     if (a === "photo") pickImage(600, path => { D.site.photo = path; markDirty(); render(); });
     if (a === "nophoto") { D.site.photo = ""; markDirty(); render(); }
     if (a === "new") {
