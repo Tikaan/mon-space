@@ -5,19 +5,19 @@ window.DATA = {
     "titreSite": "mon★space",
     "supabaseUrl": "https://pmztawkfhespujhivnol.supabase.co",
     "supabaseKey": "sb_publishable_M4j4bq8sfPjkH-XHyN28gA_2M4S0D8Y",
-    "pseudo": "starlight★",
-    "citation": "« j'écris des trucs à 2h du mat et je les poste ici »",
-    "age": "19 ans",
-    "ville": "Lyon",
+    "pseudo": "luvubadis★",
+    "citation": "parfois je parle au hasard parfois non",
+    "age": "21 ans",
+    "ville": "Lille",
     "pays": "France",
-    "humeur": "rêveuse ☾",
+    "humeur": "gloomy :/",
     "photo": "img/selena-gomez-mxanlqox.jpg",
     "depuis": "2026-09-01",
     "compteurDepart": 0,
-    "url": "monspace.blog/starlight",
+    "url": "https://tikaan.github.io/mon-space/index.html",
     "layoutDefaut": "glitter",
-    "apropos": "salut !! moi c'est starlight★, étudiant·e en design graphique. ici je poste mon journal, mes playlists, des tutos de déco web old school et mes obsessions du moment. j'adore les années 2000, les fonds étoilés, les blinkies et les polices système. installe-toi, laisse un com ♥",
-    "rencontrer": "des gens qui font encore des sites à la main, qui ont un top 8 très réfléchi, et qui savent que Verdana est la meilleure police de l'internet.",
+    "apropos": "salut !! moi c'est badis, étudiant en information et digital. ici je poste mon journal, mes playlists et mes obsessions du moment. j'adore les années 2000, les fonds étoilés et les blinkies. installe-toi, laisse un com ♥",
+    "rencontrer": "des gens stylés qui aiment jojo, qui ont un top 8 très réfléchi, et qui savent que Verdana est la meilleure police de l'internet.",
     "interets": [
       [
         "Général",
@@ -90,11 +90,6 @@ window.DATA = {
         "cat": "journal"
       },
       {
-        "date": "2026-12-20",
-        "titre": "tuto : du texte glitter en pur CSS",
-        "cat": "tutos"
-      },
-      {
         "date": "2026-12-31",
         "titre": "le grand récap de l'année + top 8 des chansons",
         "cat": "musique"
@@ -107,18 +102,7 @@ window.DATA = {
       "pixel power",
       "yippee!"
     ],
-    "livreDor": [
-      {
-        "auteur": "pixel.mimi",
-        "date": "2026-12-03",
-        "texte": "ton nouveau layout est TROP beau, les étoiles qui clignotent omg ✧"
-      },
-      {
-        "auteur": "tom_officiel",
-        "date": "2026-11-29",
-        "texte": "merci pour l'add !! on se voit au cours de typo demain"
-      }
-    ]
+    "livreDor": []
   },
   "categories": [
     {
@@ -143,28 +127,6 @@ window.DATA = {
     }
   ],
   "posts": [
-    {
-      "slug": "premier-flocon",
-      "titre": "premier flocon ☃ & chocolat chaud",
-      "date": "2026-12-02",
-      "cat": "journal",
-      "humeur": "cosy",
-      "musique": "Cocteau Twins – Heaven or Las Vegas",
-      "resume": "il a neigé ce matin (genre trois flocons, mais ça compte) et j'ai passé la journée à écrire sous la couette.",
-      "contenu": "il a neigé ce matin. bon, trois flocons et demi qui ont fondu avant de toucher le trottoir, mais **ça compte**. j'ai regardé par la fenêtre pendant dix bonnes minutes avec mon chocolat chaud comme dans un clip des années 2000.\n\ndu coup j'ai décidé que c'était officiellement la saison des journées cocon. au programme :\n\n- finir mon moodboard pour le projet de typo\n- trier mes 400 captures d'écran de vieux profils (oui j'en ai 400)\n- écouter le même album en boucle jusqu'à ce que ma coloc frappe à la porte\n\nj'ai aussi commencé un carnet où je recopie des phrases que j'aime bien entendues dans la rue. aujourd'hui : un monsieur au marché qui disait à son chien « on n'est pas pressés, nous ». je pense que ça va devenir ma devise de décembre.\n\n> on n'est pas pressés, nous.\n\nbonne soirée les ami·es, couvrez-vous ✧",
-      "commentaires": [
-        {
-          "auteur": "glitterbb",
-          "date": "2026-12-02",
-          "texte": "la devise du chien est validée ♥"
-        },
-        {
-          "auteur": "cosmo_kid",
-          "date": "2026-12-03",
-          "texte": "400 captures ??? partage-les stp"
-        }
-      ]
-    },
     {
       "slug": "top-8-albums",
       "titre": "mon top 8 d'albums (oui comme le top 8 d'amis)",
@@ -193,23 +155,6 @@ window.DATA = {
       ]
     },
     {
-      "slug": "tuto-blinkie",
-      "titre": "tuto : fabriquer sa propre blinkie en 150×20 px",
-      "date": "2026-11-15",
-      "cat": "tutos",
-      "humeur": "productive",
-      "musique": "Crystal Castles – Baptism",
-      "resume": "les blinkies, ces petites bannières qui clignotent : le format, la police, les couleurs et le code pour en faire une sans logiciel.",
-      "contenu": "les **blinkies**, ce sont ces petites bannières animées qu'on collait partout sur nos profils. elles font presque toujours **150 × 20 pixels** et alternent deux ou trois images très vite. voici comment en faire une, sans Photoshop.\n\n## 1. le format\n\n150 px de large, 20 px de haut. c'est minuscule, donc le texte doit tenir en trois ou quatre mots maximum.\n\n## 2. la police\n\nil faut une police pixel, faite pour être nette à très petite taille. j'utilise **Silkscreen** (gratuite sur Google Fonts) en 8 px, en majuscules.\n\n## 3. le clignotement en CSS\n\npas besoin de GIF : une animation avec `steps(1)` change la couleur d'un coup, sans transition, exactement comme un vieux GIF.\n\n```\n.blinkie {\n  width: 150px; height: 20px;\n  font: 8px \"Silkscreen\", monospace;\n  animation: blink .6s steps(1) infinite;\n}\n@keyframes blink {\n  50% { background: #ff4fa3; color: #fff200; }\n}\n```\n\nregardez en bas de ma colonne de gauche : toutes mes blinkies sont faites comme ça ✧",
-      "commentaires": [
-        {
-          "auteur": "pixel.mimi",
-          "date": "2026-11-16",
-          "texte": "j'en ai fait 12 hier soir grâce à toi"
-        }
-      ]
-    },
-    {
       "slug": "pourquoi-verdana",
       "titre": "pourquoi tout l'internet écrivait en Verdana en 2006",
       "date": "2026-11-03",
@@ -228,28 +173,6 @@ window.DATA = {
           "auteur": "sk8.lou",
           "date": "2026-11-05",
           "texte": "justice pour Tahoma"
-        }
-      ]
-    },
-    {
-      "slug": "layout-14-fois",
-      "titre": "la nuit où j'ai refait mon layout 14 fois",
-      "date": "2026-10-21",
-      "cat": "journal",
-      "humeur": "épuisé·e mais fier·e",
-      "musique": "Yeah Yeah Yeahs – Maps",
-      "resume": "il était 23h, je voulais juste changer une couleur. il est 5h du matin et j'ai un fond étoilé qui clignote.",
-      "contenu": "il était 23h. je voulais juste changer la couleur des liens. **juste ça**.\n\nà minuit j'avais un fond bleu ciel avec des éclaboussures. à 1h il était noir avec des étoiles qui clignotent. à 2h j'ai ajouté des lignes fluo qui traversent tout l'écran. à 3h j'ai tout supprimé. à 4h j'ai tout remis.\n\nau final j'ai gardé les deux : en haut dans le menu il y a un bouton **Layout** qui fait passer du thème « classique » bleu au thème « glitter » étoilé. comme ça je n'ai plus à choisir (et vous non plus).\n\nce que j'ai appris cette nuit :\n\n- les bordures en pointillés blancs rendent tout plus mignon\n- le jaune fluo sur fond noir, c'est illisible en paragraphe mais parfait pour un titre\n- il ne faut jamais commencer un projet CSS après 23h",
-      "commentaires": [
-        {
-          "auteur": "glitterbb",
-          "date": "2026-10-21",
-          "texte": "le thème glitter c'est littéralement moi"
-        },
-        {
-          "auteur": "cosmo_kid",
-          "date": "2026-10-22",
-          "texte": "5h du mat ?? va dormir"
         }
       ]
     },
