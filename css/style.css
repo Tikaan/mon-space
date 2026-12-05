@@ -90,36 +90,33 @@ button, input, textarea { font: inherit; }
 :focus-visible { outline: 2px solid var(--link-hover); outline-offset: 2px; }
 img { max-width: 100%; display: block; }
 
-/* ---------- fond glitter : étoiles néon + lignes fluo ---------- */
+/* ---------- fond glitter : ciel de nuit néon ----------
+   nébuleuses en CSS ici ; les étoiles (scintillement, étoiles néon qui tournent,
+   étoiles filantes) sont dessinées dans un <canvas> par js/common.js. */
 html.glitter body {
   background:
-    repeating-linear-gradient(180deg,
-      transparent 0 41px, rgba(255, 79, 216, .45) 41px 42px,
-      transparent 42px 97px, rgba(0, 240, 255, .35) 97px 98px,
-      transparent 98px 151px, rgba(124, 255, 107, .3) 151px 152px,
-      transparent 152px 199px, rgba(255, 242, 0, .3) 199px 200px,
-      transparent 200px 260px),
-    radial-gradient(ellipse at 50% 0%, #2a0e55 0%, #0a0418 60%);
+    radial-gradient(ellipse 55% 40% at 8% 14%, rgba(255, 79, 216, .26), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 92% 26%, rgba(0, 240, 255, .17), transparent 70%),
+    radial-gradient(ellipse 65% 45% at 72% 98%, rgba(130, 70, 255, .32), transparent 72%),
+    radial-gradient(ellipse 38% 28% at 22% 82%, rgba(255, 242, 0, .07), transparent 70%),
+    radial-gradient(ellipse 30% 24% at 52% 48%, rgba(255, 79, 216, .08), transparent 70%),
+    linear-gradient(180deg, #170838 0%, #0c0420 50%, #06020f 100%);
   background-color: #0a0418;
   background-attachment: fixed;
 }
-html.glitter body::before,
-html.glitter body::after {
-  content: "";
-  position: fixed; inset: 0;
-  pointer-events: none;
-  z-index: -1;
-}
+/* voie lactée : une bande de lumière en diagonale qui respire */
 html.glitter body::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cdefs%3E%3Cpath id='s' d='M10 1l2.6 6 6.4.6-4.9 4.3 1.5 6.3L10 15l-5.6 3.2 1.5-6.3L1 7.6l6.4-.6z'/%3E%3C/defs%3E%3Cg fill='none' stroke-width='1.7'%3E%3Cuse href='%23s' x='14' y='22' stroke='%23ff4fd8'/%3E%3Cuse href='%23s' transform='translate(130 54) scale(1.7)' stroke='%2300f0ff'/%3E%3Cuse href='%23s' transform='translate(56 150) scale(.8)' stroke='%23fff200'/%3E%3Cuse href='%23s' transform='translate(180 176) scale(1.25)' stroke='%237cff6b'/%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='96' cy='34' r='1.3'/%3E%3Ccircle cx='214' cy='120' r='1'/%3E%3Ccircle cx='30' cy='214' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
-  animation: twinkle 3.2s ease-in-out infinite;
+  content: "";
+  position: fixed; inset: -10%;
+  pointer-events: none;
+  z-index: -2;
+  background:
+    linear-gradient(118deg, transparent 30%, rgba(190, 150, 255, .07) 42%, rgba(255, 140, 235, .1) 50%, rgba(120, 230, 255, .06) 58%, transparent 70%);
+  animation: aurora 14s ease-in-out infinite alternate;
 }
-html.glitter body::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='310' height='310'%3E%3Cdefs%3E%3Cpath id='s' d='M10 1l2.6 6 6.4.6-4.9 4.3 1.5 6.3L10 15l-5.6 3.2 1.5-6.3L1 7.6l6.4-.6z'/%3E%3Cpath id='p' d='M0-7L1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6z'/%3E%3C/defs%3E%3Cuse href='%23s' transform='translate(70 90) scale(1.1)' fill='%23ff4fd8' opacity='.8'/%3E%3Cuse href='%23s' transform='translate(240 30) scale(.7)' fill='%2300f0ff'/%3E%3Cuse href='%23s' transform='translate(200 240) scale(1.4)' fill='none' stroke='%23b06bff' stroke-width='1.6'/%3E%3Cg fill='%23ffffff'%3E%3Cuse href='%23p' x='30' y='260'/%3E%3Cuse href='%23p' x='160' y='150'/%3E%3Cuse href='%23p' x='290' y='290'/%3E%3C/g%3E%3C/svg%3E");
-  background-position: 120px 60px;
-  animation: twinkle 3.2s ease-in-out -1.6s infinite;
-}
-@keyframes twinkle { 0%, 100% { opacity: .9; } 50% { opacity: .45; } }
+@keyframes aurora { from { opacity: .6; transform: translateX(-2%); } to { opacity: 1; transform: translateX(2%); } }
+.starfield { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; }
+@media (prefers-reduced-motion: reduce) { html.glitter body::before { animation: none; } }
 
 /* ---------- barre du haut ---------- */
 .top { background: var(--top); color: var(--top-ink); border-bottom: 1px solid #0b1650; }
@@ -363,3 +360,7 @@ html.glitter .toast { background: #1b0b3a; color: #fff200; border: 2px dashed #f
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* photos de profil des ami·es (envoyées depuis l'admin) */
+.friend .ph, .comment .av { overflow: hidden; }
+.friend .ph img, .comment .av img { width: 100%; height: 100%; object-fit: cover; }

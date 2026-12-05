@@ -121,3 +121,131 @@ window.SB = (() => {
 
   return { cloud, esc, MOIS, dateLong, dateShort, today, okDate, fold, slugify, md, plain, catSvg, sprite, seedOf, serialize, parse, loadData };
 })();
+
+/* ---------- ciel étoilé (fond du layout glitter) ----------
+   un <canvas> fixe derrière la page : poussière d'étoiles qui scintille,
+   éclats à 4 branches, étoiles néon qui tournent, étoiles filantes.
+   léger parallaxe au défilement ; tout reste immobile si l'appareil
+   demande moins d'animations, et rien ne tourne quand l'onglet est caché. */
+(() => {
+  const start = () => {
+    const cv = document.createElement("canvas");
+    cv.className = "starfield"; cv.setAttribute("aria-hidden", "true");
+    document.body.prepend(cv);
+    const ctx = cv.getContext("2d");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const DUST = ["#ffffff", "#ffffff", "#ffd9f6", "#d4fbff", "#fff6b8", "#e3d4ff"];
+    const NEON = ["#ff4fd8", "#7ff6ff", "#fff200", "#7cff6b", "#b98cff"];
+    const R = Math.random, pick = a => a[Math.floor(R() * a.length)], TAU = Math.PI * 2;
+    let W = 0, H = 0, dust = [], glints = [], neons = [], shoots = [], nextShoot = 0, raf = 0, last = 0;
+
+    function build() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const area = W * H;
+      dust = Array.from({ length: Math.round(area / 1900) }, () => ({
+        x: R() * W, y: R() * H, r: R() ** 4 * 1.6 + .35, c: pick(DUST),
+        a: .3 + R() * .7, sp: .4 + R() * 1.8, ph: R() * TAU, z: .2 + R() * .8 }));
+      // voie lactée : même angle que la bande CSS (118deg), étoiles serrées autour de la diagonale
+      const ux = .469, uy = -.883, L = Math.hypot(W, H) / 2, gauss = () => (R() + R() + R() - 1.5) / 1.5;
+      for (let i = 0; i < Math.round(area / 2600); i++) {
+        const u = (R() * 2 - 1) * L, v = gauss() * Math.min(W, H) * .13;
+        const x = W / 2 + ux * u - uy * v, y = H / 2 + uy * u + ux * v;
+        if (x < 0 || x > W || y < 0 || y > H) continue;
+        dust.push({ x, y, r: R() ** 5 * 1.2 + .3, c: pick(DUST), a: .2 + R() * .6, sp: .4 + R() * 1.8, ph: R() * TAU, z: .2 + R() * .3 });
+      }
+      glints = Array.from({ length: Math.round(area / 45000) + 6 }, () => ({
+        x: R() * W, y: R() * H, s: 4 + R() * 8, c: R() < .45 ? "#ffffff" : pick(NEON),
+        sp: .25 + R() * .6, ph: R() * TAU, z: .5 + R() * .5 }));
+      neons = Array.from({ length: Math.round(area / 110000) + 4 }, () => ({
+        x: R() * W, y: R() * H, s: 7 + R() * 11, c: pick(NEON), fill: R() < .3,
+        rot: R() * TAU, vr: (R() - .5) * .00035, sp: .3 + R() * .5, ph: R() * TAU, z: .6 + R() * .4 }));
+    }
+    const wrap = (v, m) => ((v % m) + m) % m;
+    function star5(x, y, s, rot) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? s * .45 : s, a = rot + i * Math.PI / 5 - Math.PI / 2;
+        ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      }
+      ctx.closePath();
+    }
+    function sparkle(x, y, s) {
+      ctx.beginPath();
+      ctx.moveTo(x, y - s);
+      ctx.quadraticCurveTo(x, y, x + s, y); ctx.quadraticCurveTo(x, y, x, y + s);
+      ctx.quadraticCurveTo(x, y, x - s, y); ctx.quadraticCurveTo(x, y, x, y - s);
+      ctx.fill();
+    }
+    function draw(t) {
+      const sec = t / 1000, sy = scrollY, still = calm.matches;
+      ctx.clearRect(0, 0, W, H);
+      // poussière d'étoiles
+      for (const d of dust) {
+        const tw = still ? .8 : .55 + .45 * Math.sin(sec * d.sp + d.ph);
+        ctx.globalAlpha = d.a * tw; ctx.fillStyle = d.c;
+        ctx.beginPath(); ctx.arc(d.x, wrap(d.y - sy * d.z * .08, H), d.r, 0, TAU); ctx.fill();
+      }
+      // éclats à 4 branches avec halo
+      for (const g of glints) {
+        const f = still ? .6 : Math.max(0, Math.sin(sec * g.sp + g.ph)) ** 2;
+        const x = g.x, y = wrap(g.y - sy * g.z * .12, H), s = g.s * (.45 + .55 * f);
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, s * 2.2);
+        halo.addColorStop(0, g.c); halo.addColorStop(1, "transparent");
+        ctx.globalAlpha = .18 + .3 * f; ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(x, y, s * 2.2, 0, TAU); ctx.fill();
+        ctx.globalAlpha = .35 + .65 * f; ctx.fillStyle = g.c; sparkle(x, y, s);
+        ctx.fillStyle = "#fff"; sparkle(x, y, s * .4);
+      }
+      // étoiles néon (contour lumineux) qui tournent doucement
+      ctx.lineWidth = 1.6; ctx.lineJoin = "round";
+      for (const n of neons) {
+        const x = n.x, y = wrap(n.y - sy * n.z * .16, H), rot = n.rot + (still ? 0 : t * n.vr);
+        ctx.globalAlpha = still ? .75 : .55 + .35 * Math.sin(sec * n.sp + n.ph);
+        ctx.shadowColor = n.c; ctx.shadowBlur = 12;
+        star5(x, y, n.s, rot);
+        if (n.fill) { ctx.fillStyle = n.c; ctx.fill(); } else { ctx.strokeStyle = n.c; ctx.stroke(); }
+      }
+      ctx.shadowBlur = 0;
+      // étoiles filantes
+      if (!still) {
+        if (t > nextShoot) {
+          const left = R() < .5, ang = (left ? 1 : -1) * (.32 + R() * .25);
+          shoots.push({ x: left ? R() * W * .6 : W * .4 + R() * W * .6, y: R() * H * .45, ang, v: .55 + R() * .35, len: 110 + R() * 120, born: t, life: 900 + R() * 600, c: pick(NEON) });
+          nextShoot = t + 3500 + R() * 6000;
+        }
+        shoots = shoots.filter(s => t - s.born < s.life);
+        for (const s of shoots) {
+          const k = (t - s.born) / s.life, dist = (t - s.born) * s.v;
+          const dx = Math.cos(s.ang) * (s.ang > 0 ? 1 : -1), dy = Math.abs(Math.sin(s.ang));
+          const hx = s.x + dx * dist, hy = s.y + dy * dist, tx = hx - dx * s.len, ty = hy - dy * s.len;
+          const gr = ctx.createLinearGradient(hx, hy, tx, ty);
+          gr.addColorStop(0, "#ffffff"); gr.addColorStop(.25, s.c); gr.addColorStop(1, "transparent");
+          ctx.globalAlpha = Math.sin(k * Math.PI); ctx.strokeStyle = gr; ctx.lineWidth = 2; ctx.lineCap = "round";
+          ctx.shadowColor = s.c; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    function loop(t) {
+      raf = requestAnimationFrame(loop);
+      if (t - last < 33) return; // ~30 images/s, ça suffit pour scintiller
+      last = t; draw(t);
+    }
+    const run = () => {
+      cancelAnimationFrame(raf);
+      if (calm.matches || document.hidden) { if (!document.hidden) draw(performance.now()); return; }
+      raf = requestAnimationFrame(loop);
+    };
+    build(); run();
+    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { build(); run(); }, 150); });
+    addEventListener("scroll", () => { if (calm.matches) draw(performance.now()); }, { passive: true });
+    document.addEventListener("visibilitychange", run);
+    calm.addEventListener?.("change", run);
+  };
+  if (document.body) start(); else addEventListener("DOMContentLoaded", start);
+})();

@@ -14,10 +14,12 @@
   const parts = iso => iso.split("-").map(Number);
 
   /* ---------- avatars ---------- */
+  // un·e ami·e : sa photo si on en a mis une dans l'admin, sinon son avatar pixel
+  const friendAv = f => f.photo ? { bg: "#0a0418", svg: `<img src="${esc(f.photo)}" alt="" loading="lazy">` } : sprite(f.seed);
   const avatarFor = name => {
     if (name === S.pseudo) return { bg: "#1a2a7a", svg: catSvg(name) };
     const f = (S.amis || []).find(a => a.nom === name);
-    return sprite(f ? f.seed : seedOf(name));
+    return f ? friendAv(f) : sprite(seedOf(name));
   };
   const profilePic = () => S.photo ? `<img src="${esc(S.photo)}" alt="photo de ${esc(S.pseudo)}">` : catSvg("avatar de " + S.pseudo);
 
@@ -184,7 +186,7 @@
           <h4>Qui j'aimerais rencontrer :</h4><p>${esc(S.rencontrer)}</p></div>`)}
         ${box(`Friend Space de ${esc(S.pseudo)}`, `<div class="pad">
           <p class="fcount">${esc(S.pseudo)} a <b>${amis.length}</b> ami·es.</p>
-          <div class="friends">${amis.map(f => { const a = sprite(f.seed); return `<a class="friend" href="#" data-toast="le profil de ${esc(f.nom)} arrive bientôt ✧">
+          <div class="friends">${amis.map(f => { const a = friendAv(f); return `<a class="friend" href="#" data-toast="le profil de ${esc(f.nom)} arrive bientôt ✧">
             <span>${esc(f.nom)}</span><div class="ph" style="background:${a.bg}">${a.svg}</div></a>`; }).join("")}</div></div>`, "", "amis")}
         <section class="box" id="livre-dor"><h2>Livre d'or <span class="h2sub" id="gbcount"></span></h2>
           <div id="gb"></div>${comForm("gbform")}</section>

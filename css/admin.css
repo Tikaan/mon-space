@@ -48,8 +48,11 @@
 .lbtn button { min-width: 34px; height: 34px; border: 1px solid var(--box-line); background: var(--label-bg); color: var(--cell-ink); cursor: pointer; font: bold 14px var(--font); }
 .lbtn button.armed { background: #d83a3a; color: #fff; padding: 0 8px; }
 .led > .btn { justify-self: start; height: 34px; }
-.av { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--box-line); }
+.av { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border: 1px solid var(--box-line); overflow: hidden; cursor: pointer; background: #0a0418; }
 .av svg { width: 80%; height: auto; }
+.av img { width: 100%; height: 100%; object-fit: cover; }
+.fph { display: flex; gap: 4px; justify-content: flex-end; }
+.fph .btn { height: 34px; white-space: nowrap; }
 
 /* liste des articles */
 .plist { list-style: none; margin: 0; padding: 0; }

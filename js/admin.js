@@ -223,7 +223,12 @@
     const rows = arr.map((row, i) => `<div class="lrow" style="--cols:${tpl}">${cols.map(c => {
       const p = c.key == null ? `${path}.${i}` : `${path}.${i}.${c.key}`;
       const v = c.key == null ? row : row[c.key], lab = `${c.label || ""} ${i + 1}`;
-      if (c.type === "avatar") { const a = SB.sprite(row.seed); return `<button type="button" class="av" style="background:${a.bg}" data-l="reroll" data-lp="${path}" data-i="${i}" title="changer l'avatar" aria-label="changer l'avatar ${i + 1}">${a.svg}</button>`; }
+      if (c.type === "avatar") {
+        if (row.photo) return `<button type="button" class="av" data-l="fphoto" data-lp="${path}" data-i="${i}" title="changer la photo" aria-label="changer la photo ${i + 1}"><img src="${esc(blobs[row.photo] || row.photo)}" alt=""></button>`;
+        const a = SB.sprite(row.seed); return `<button type="button" class="av" style="background:${a.bg}" data-l="reroll" data-lp="${path}" data-i="${i}" title="changer l'avatar" aria-label="changer l'avatar ${i + 1}">${a.svg}</button>`;
+      }
+      if (c.type === "photo") return `<span class="fph"><button type="button" class="btn light" data-l="fphoto" data-lp="${path}" data-i="${i}">${row.photo ? "Changer la photo" : "Mettre une photo"}</button>${row.photo
+        ? `<button type="button" class="btn light" data-l="nofphoto" data-lp="${path}" data-i="${i}" title="revenir à l'avatar pixel">Retirer</button>` : ""}</span>`;
       if (c.type === "select") return `<select data-p="${p}" aria-label="${esc(lab)}">${c.options().map(([val, l]) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
       if (c.type === "textarea") return `<textarea data-p="${p}" rows="2" aria-label="${esc(lab)}" placeholder="${esc(c.label)}">${esc(v ?? "")}</textarea>`;
       return `<input data-p="${p}" type="${c.type || "text"}" value="${esc(v ?? "")}" placeholder="${esc(c.label || "")}" aria-label="${esc(lab)}">`;
@@ -291,8 +296,8 @@
       listEd("site.interets", [{ key: 0, label: "Rubrique", w: "10em" }, { key: 1, label: "Ce que tu aimes" }], () => ["", ""]));
     if (tab === "categories") return box("Catégories du blog", `<p class="intro">elles apparaissent dans le menu. l'identifiant sert dans l'adresse (minuscules, chiffres, tirets).</p>` +
       listEd("categories", [{ key: "nom", label: "Nom affiché" }, { key: "id", label: "Identifiant", w: "12em" }], () => ({ id: "categorie-" + (D.categories.length + 1), nom: "Nouvelle catégorie" })));
-    if (tab === "amis") return box("Friend Space", `<p class="intro">clique sur un avatar pour en tirer un autre au hasard. le top 8, c'est 8 ami·es, mais tu peux en mettre plus.</p>` +
-      listEd("site.amis", [{ type: "avatar", w: "40px" }, { key: "nom", label: "Pseudo" }], () => ({ nom: "nouvel·le ami·e", seed: randSeed() }), "+ Ajouter un·e ami·e"));
+    if (tab === "amis") return box("Friend Space", `<p class="intro">mets une vraie photo de profil à chaque ami·e avec « Mettre une photo » (elle s'affiche en carré et elle est réduite toute seule). sans photo, c'est l'avatar pixel : clique dessus pour en tirer un autre au hasard. le top 8, c'est 8 ami·es, mais tu peux en mettre plus.</p>` +
+      listEd("site.amis", [{ type: "avatar", w: "48px" }, { key: "nom", label: "Pseudo" }, { type: "photo", w: "15.5em" }], () => ({ nom: "nouvel·le ami·e", seed: randSeed() }), "+ Ajouter un·e ami·e"));
     if (tab === "bientot") return box("Bientôt sur le blog", `<p class="intro">les articles que tu prévois (comme les « Upcoming Shows » de MySpace).</p>` +
       listEd("site.bientot", [{ key: "date", type: "date", label: "Date", w: "11em" }, { key: "titre", label: "Titre prévu" }, { key: "cat", type: "select", options: catOpts, w: "10em" }],
         () => ({ date: SB.today(), titre: "", cat: (D.categories[0] || {}).id || "" })));
@@ -518,6 +523,8 @@
       if (k === "up" && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
       if (k === "down" && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
       if (k === "reroll") arr[i].seed = randSeed();
+      if (k === "fphoto") { pickImage(400, path => { arr[i].photo = path; markDirty(); render(); }); return; }
+      if (k === "nofphoto") { delete arr[i].photo; markDirty(); render(); return; }
       if (k === "del") {
         if (lp === "categories" && D.posts.some(p => p.cat === arr[i].id)) { toast("des articles utilisent cette catégorie : change-les d'abord"); return; }
         if (!confirmClick(t, lp + i, "Sûr ?")) return;
