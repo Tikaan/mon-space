@@ -79,8 +79,9 @@ window.DATA = {
       }
     ],
     "chanson": {
-      "titre": "nuit étoilée (8-bit)",
-      "artiste": "starlight★"
+      "titre": "Triple Baka",
+      "artiste": "Hatsune Miku",
+      "fichier": "audio/hatsune-miku-triple-baka-full--mxaonnfg.mp3"
     },
     "bientot": [
       {
