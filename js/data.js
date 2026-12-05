@@ -164,7 +164,7 @@ window.DATA = {
       "titre": "playlist d'automne pour marcher sous la pluie",
       "date": "2026-10-05",
       "cat": "musique",
-      "humeur": "mélancolique",
+      "humeur": "mélancolique 𓇢𓆸",
       "musique": "The Cure – Pictures of You",
       "resume": "dix chansons pour les trajets en bus avec la buée sur les vitres.",
       "contenu": "l'automne est arrivé d'un coup, donc voici la playlist que j'écoute dans le bus avec la tête contre la vitre :\n\n1. The Cure – Pictures of You\n2. Phoenix – 1901\n3. Mazzy Star – Fade Into You\n4. Air – La femme d'argent\n5. Death Cab for Cutie – Transatlanticism\n6. Feist – 1234\n7. Cocteau Twins – Heaven or Las Vegas\n8. Radiohead – No Surprises\n9. Beach House – Myth\n10. Yann Tiersen – Comptine d'un autre été\n\nà écouter avec un gros pull et des chaussettes dépareillées. bonne pluie ☂",
