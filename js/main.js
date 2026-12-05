@@ -171,7 +171,7 @@
         <tr><th>Visites</th><td><span class="counter" aria-label="${Number(count)} visites">${[...count].map(d => `<b>${d}</b>`).join("")}</span></td></tr>
       </tbody></table>`)}
       ${(S.interets || []).length ? box(`Intérêts de ${esc(S.pseudo)}`, `<table class="info"><tbody>${S.interets.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`) : ""}
-      ${playerBox(" · chiptune maison")}
+      ${playerBox(S.chanson.fichier ? "" : " · chiptune maison")}
       ${blinkies(12)}`;
   }
 
@@ -355,14 +355,29 @@
     if (bar.mel[s] != null) note(bar.mel[s], "square", .13, .05);
     step++;
   }
+  /* mp3 choisi dans l'admin (site.chanson.fichier) : sinon, le chiptune maison */
+  let audio = null;
+  const playing = () => !!timer || (!!audio && !audio.paused);
   function syncPlayer() {
     const pl = document.getElementById("player"), b = document.getElementById("playbtn");
     if (!pl) return;
-    pl.classList.toggle("playing", !!timer);
-    b.textContent = timer ? "■" : "▶";
-    b.setAttribute("aria-label", timer ? "Arrêter la musique" : "Lancer la musique");
+    const on = playing();
+    pl.classList.toggle("playing", on);
+    b.textContent = on ? "■" : "▶";
+    b.setAttribute("aria-label", on ? "Arrêter la musique" : "Lancer la musique");
   }
   function toggleMusic() {
+    if (S.chanson.fichier) {
+      if (!audio) {
+        audio = new Audio(S.chanson.fichier);
+        audio.loop = true;
+        ["play", "pause", "ended"].forEach(ev => audio.addEventListener(ev, syncPlayer));
+        audio.addEventListener("error", () => { toast("impossible de lire la musique ☹"); syncPlayer(); });
+      }
+      if (audio.paused) audio.play().catch(e => { if (e.name !== "AbortError") toast("ton navigateur refuse la musique ☹"); });
+      else audio.pause();
+      return;
+    }
     try {
       if (timer) { clearInterval(timer); timer = null; }
       else {

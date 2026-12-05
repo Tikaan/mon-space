@@ -170,6 +170,39 @@
     };
     inp.click();
   }
+  /* ---------- musique (mp3) ---------- */
+  const AUDIO_MAX = 15 * 1024 * 1024;
+  function pickAudio(done) {
+    if (!auth) { toast("connecte-toi à GitHub pour envoyer une musique (ou mets-la dans le dossier audio/ du dépôt)"); return; }
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = ".mp3,.m4a,.ogg,audio/mpeg,audio/mp4,audio/ogg";
+    inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      const ext = (f.name.match(/\.(mp3|m4a|ogg)$/i) || [])[1];
+      if (!ext) { toast("⚠ choisis un fichier .mp3 (ou .m4a / .ogg)"); return; }
+      if (f.size > AUDIO_MAX) { toast(`⚠ fichier trop lourd (${(f.size / 1048576).toFixed(1)} Mo) : 15 Mo maximum`); return; }
+      try {
+        toast("envoi de la musique… (ça peut prendre un moment)");
+        const base = f.name.replace(/\.[^.]+$/, "");
+        const name = `audio/${SB.slugify(base).slice(0, 30)}-${Date.now().toString(36)}.${ext.toLowerCase()}`;
+        await putFile(name, b64FromBytes(new Uint8Array(await f.arrayBuffer())), `musique : ${name}`);
+        blobs[name] = URL.createObjectURL(f);
+        done(name, base);
+        toast("musique envoyée ✧ pense à publier");
+      } catch (e) { toast("⚠ " + errMsg(e)); }
+    };
+    inp.click();
+  }
+  function musicBox() {
+    const c = D.site.chanson, f = c.fichier;
+    return box("Musique de profil", `<p class="intro">la musique du petit lecteur sur la page d'accueil. envoie un mp3 (15 Mo max) ;
+        sans fichier, c'est la mélodie chiptune maison qui joue.</p>
+      <div class="form">${F("Titre affiché", "site.chanson.titre")}${F("Artiste affiché", "site.chanson.artiste")}</div>
+      <div class="pad">${f ? `<p><b>fichier :</b> <code>${esc(f)}</code></p><audio controls preload="none" src="${esc(blobs[f] || f)}" style="width:100%;max-width:420px"></audio>`
+        : `<p class="muted">aucun mp3 pour l'instant : chiptune maison ♪</p>`}
+        <div class="actions" style="padding:6px 0 0"><button class="btn" type="button" data-a="mp3">${f ? "Changer de musique" : "Envoyer un mp3"}</button>${f ? `<button class="btn light" type="button" data-a="nomp3">Retirer (revenir au chiptune)</button>` : ""}</div></div>`);
+  }
+
   const fixImgs = root => root.querySelectorAll("img").forEach(im => { const s = im.getAttribute("src"); if (blobs[s]) im.src = blobs[s]; });
 
   /* ---------- petits composants ---------- */
@@ -263,15 +296,14 @@
     if (tab === "bientot") return box("Bientôt sur le blog", `<p class="intro">les articles que tu prévois (comme les « Upcoming Shows » de MySpace).</p>` +
       listEd("site.bientot", [{ key: "date", type: "date", label: "Date", w: "11em" }, { key: "titre", label: "Titre prévu" }, { key: "cat", type: "select", options: catOpts, w: "10em" }],
         () => ({ date: SB.today(), titre: "", cat: (D.categories[0] || {}).id || "" })));
-    if (tab === "livre") return box("Livre d'or", `<p class="intro">les messages affichés à tous sur l'accueil. ceux que les visiteurs écrivent restent sur leur appareil : recopie ici ceux que tu veux garder.</p>` +
+    if (tab === "livre") return box("Livre d'or", `<p class="intro">les messages « de base » toujours affichés sur l'accueil. ceux que les visiteurs écrivent sont partagés en ligne (onglet Commentaires pour les supprimer).</p>` +
       listEd("site.livreDor", [{ key: "auteur", label: "Auteur·e", w: "10em" }, { key: "date", type: "date", label: "Date", w: "11em" }, { key: "texte", label: "Message", type: "textarea" }],
         () => ({ auteur: "", date: SB.today(), texte: "" }), "+ Ajouter un message"));
     if (tab === "apparence") return box("Apparence", `<div class="form">
         ${F("Nom du site (logo)", "site.titreSite", { help: "le texte jusqu'à l'étoile ★ s'affiche en gras" })}
         ${F("Layout par défaut", "site.layoutDefaut", { type: "select", options: [["glitter", "Glitter (fond noir étoilé)"], ["classic", "Classique (bleu MySpace)"]], help: "les visiteurs peuvent toujours changer avec le bouton Layout" })}
-        ${F("Musique de profil : titre", "site.chanson.titre")}${F("Musique de profil : artiste", "site.chanson.artiste")}
         ${F("Le compteur de visites commence à", "site.compteurDepart", { type: "number", num: true })}
-      </div>`) + box("Blinkies", `<p class="intro">trois ou quatre mots max, elles font 150 × 20 pixels.</p>` +
+      </div>`) + musicBox() + box("Blinkies", `<p class="intro">trois ou quatre mots max, elles font 150 × 20 pixels.</p>` +
       listEd("site.blinkies", [{ key: null, label: "Texte de la blinkie" }], () => "nouvelle blinkie", "+ Ajouter une blinkie"));
     if (tab === "compte") return accountView();
     if (tab === "coms") return comsView();
@@ -519,6 +551,15 @@
     if (a === "loadcoms" || a === "setmod" || a === "delcom") { comsAction(a, t); return; }
     if (a === "photo") pickImage(600, path => { D.site.photo = path; markDirty(); render(); });
     if (a === "nophoto") { D.site.photo = ""; markDirty(); render(); }
+    if (a === "mp3") pickAudio((path, base) => {
+      const c = D.site.chanson; c.fichier = path;
+      // nouveau morceau : titre (et artiste si le fichier s'appelle « Artiste - Titre ») repris du nom, modifiables ensuite
+      const m = base.match(/^(.+?)\s+-\s+(.+)$/);
+      c.titre = (m ? m[2] : base).replace(/_/g, " ").trim();
+      if (m) c.artiste = m[1].replace(/_/g, " ").trim();
+      markDirty(); render();
+    });
+    if (a === "nomp3") { delete D.site.chanson.fichier; markDirty(); render(); }
     if (a === "new") {
       const p = { slug: "", titre: "nouvel article", date: SB.today(), cat: (D.categories[0] || {}).id || "", humeur: "", musique: "", resume: "", contenu: "", commentaires: [] };
       p.slug = uniqueSlug("nouvel-article", p);
