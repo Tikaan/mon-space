@@ -142,7 +142,7 @@ window.DATA = {
       "titre": "pourquoi tout l'internet écrivait en Verdana en 2006",
       "date": "2026-11-03",
       "cat": "culture-web",
-      "humeur": "studieuse",
+      "humeur": "studieuse ಠ_ಠ",
       "musique": "Daft Punk – Digital Love",
       "resume": "petite enquête typo : comment Verdana, Arial et Tahoma sont devenues la voix des profils MySpace (et de ce blog).",
       "contenu": "pour mon devoir j'ai voulu comprendre pourquoi tous les vieux profils MySpace ont *cette* tête-là. la réponse tient en une ligne de CSS :\n\n```\nfont-family: verdana, arial, sans-serif, helvetica;\n```\n\nc'est encore aujourd'hui la pile de polices de SpaceHey, le site qui recrée l'ambiance MySpace. et c'est celle de ce blog.\n\n## Verdana, faite pour l'écran\n\nVerdana a été dessinée par **Matthew Carter** pour Microsoft et sortie en 1996. contrairement aux polices pensées pour l'imprimé, elle a été conçue directement pour les pixels : lettres larges, grand œil, beaucoup d'espace entre les caractères. résultat, elle reste lisible même en 10 ou 11 px sur un écran tout flou.\n\n## Arial, la roue de secours\n\nArial (Robin Nicholas et Patricia Saunders, 1982) était installée partout. si l'ordi n'avait pas Verdana, le navigateur passait à Arial, puis à n'importe quelle sans-serif.\n\n## les « core fonts for the web »\n\nen 1996, Microsoft a distribué gratuitement un petit paquet de polices (Verdana, Arial, Georgia, Trebuchet, Comic Sans…) pour que tous les sites s'affichent pareil sur tous les ordis. c'est pour ça que l'internet des années 2000 a ce look si reconnaissable : tout le monde avait les mêmes polices.\n\nbref : si tu veux faire un site qui sent bon 2006, mets du Verdana, des titres en gras, et des encadrés bleus. c'est tout. ✧",
