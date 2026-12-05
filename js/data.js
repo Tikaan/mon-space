@@ -13,7 +13,7 @@ window.DATA = {
     "humeur": "rêveuse ☾",
     "photo": "img/selena-gomez-mxanlqox.jpg",
     "depuis": "2026-09-01",
-    "compteurDepart": 2463,
+    "compteurDepart": 0,
     "url": "monspace.blog/starlight",
     "layoutDefaut": "glitter",
     "apropos": "salut !! moi c'est starlight★, étudiant·e en design graphique. ici je poste mon journal, mes playlists, des tutos de déco web old school et mes obsessions du moment. j'adore les années 2000, les fonds étoilés, les blinkies et les polices système. installe-toi, laisse un com ♥",
@@ -79,7 +79,7 @@ window.DATA = {
       }
     ],
     "chanson": {
-      "titre": "Triple Baka",
+      "titre": "triple baka",
       "artiste": "Hatsune Miku",
       "fichier": "audio/hatsune-miku-triple-baka-full--mxaonnfg.mp3"
     },
@@ -101,9 +101,8 @@ window.DATA = {
       }
     ],
     "blinkies": [
-      "internet kid",
+      "weird kid",
       "♥ verdana ♥",
-      "team nuit blanche",
       "get silly!!",
       "pixel power",
       "yippee!"
