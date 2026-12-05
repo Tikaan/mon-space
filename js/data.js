@@ -73,7 +73,7 @@ window.DATA = {
     "bientot": [
       {
         "date": "2026-12-12",
-        "titre": "mes vœux pour 2027 (écrits en Comic Sans, promis)",
+        "titre": "mes vœux pour 2027",
         "cat": "journal"
       },
       {
