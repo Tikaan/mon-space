@@ -11,7 +11,7 @@ window.DATA = {
     "ville": "Lille",
     "pays": "France",
     "humeur": "gloomy :/",
-    "photo": "img/selena-gomez-mxanlqox.jpg",
+    "photo": "img/selena-gomez-mxay6mok.jpg",
     "depuis": "2026-09-01",
     "compteurDepart": 0,
     "url": "https://tikaan.github.io/mon-space/index.html",
