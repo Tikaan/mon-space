@@ -32,7 +32,6 @@
   }
 
   /* ---------- en-tête, menu, pied de page ---------- */
-  const layoutName = () => document.documentElement.classList.contains("glitter") ? "glitter" : "classique";
   function shell() {
     const navs = [["index.html", "Accueil", "home"], ["blog.html", "Blog", "blog"],
       ...CATS.map(c => [`blog.html#cat-${c.id}`, c.nom]),
@@ -49,10 +48,9 @@
       </div></div>
       <nav class="nav" aria-label="Menu principal"><div class="nav-in">
         ${navs.map(([h, t, p]) => `<a href="${h}"${p === PAGE ? ' class="on" aria-current="page"' : ""}>${esc(t)}</a>`).join("")}
-        <a href="#" class="lay" data-layout>★ Layout : <span class="lname">${layoutName()}</span></a>
       </div></nav>`;
     document.getElementById("foot").innerHTML = `
-      <p><a href="index.html">Accueil</a> | <a href="blog.html">Blog</a> | <a href="blog.html#archives">Archives</a> | <a href="#" data-layout>Changer de layout</a> </p>
+      <p><a href="index.html">Accueil</a> | <a href="blog.html">Blog</a> | <a href="blog.html#archives">Archives</a></p>
       <p>© ${new Date().getFullYear()} ${esc(S.pseudo)} · fait à la main en Verdana, Arial &amp; Tahoma</p>
       <div class="badges" aria-hidden="true">
         <span class="badge88 b2">best viewed<br>1024×768</span>
@@ -70,14 +68,6 @@
   // "mon★space" -> "mon★" en gras + "space"
   function splitTitle(t) { const i = t.indexOf("★"); return i > 0 ? [t.slice(0, i + 1), t.slice(i + 1)] : [t, ""]; }
 
-  function setLayout(name, quiet) {
-    const h = document.documentElement;
-    h.classList.remove("glitter", "classic");
-    h.classList.add(name);
-    if (!quiet) { try { localStorage.setItem("sb-layout", name); } catch (e) {} }
-    document.querySelectorAll(".lname").forEach(n => n.textContent = layoutName());
-    if (!quiet) toast(name === "glitter" ? "layout glitter activé ✧ ✦ ★" : "layout classique activé (très 2006)");
-  }
 
   /* ---------- morceaux réutilisables ---------- */
   const box = (title, inner, extra = "", id = "") => `<section class="box ${extra}"${id ? ` id="${id}"` : ""}><h2>${title}</h2>${inner}</section>`;
@@ -160,7 +150,7 @@
         </div>
       </div>
       <p class="mood"><b>Humeur :</b> ${esc(S.humeur)}</p>
-      <p class="viewmy">Voir mon : <a href="blog.html">Blog</a> | <a href="blog.html#archives">Archives</a> | <a href="#" data-layout>Layout</a></p>
+      <p class="viewmy">Voir mon : <a href="blog.html">Blog</a> | <a href="blog.html#archives">Archives</a></p>
       ${box(`Contacter ${esc(S.pseudo)}`, `<div class="pad contact">${acts.map(([k, t, i, c]) =>
         `<button type="button" data-act="${k}"><span class="ico" style="background:${c}">${i}</span>${t}</button>`).join("")}</div>`)}
       ${S.url ? box("Adresse de mon space", `<div class="pad urlbox"><b>${esc(S.url)}</b></div>`) : ""}
@@ -183,7 +173,7 @@
       <aside class="col-l">${profileColumn()}</aside>
       <main class="col-r">
         <section class="box"><div class="friend-banner">${esc(S.pseudo)} est ton ami·e</div>
-          <div class="marquee" aria-hidden="true"><span>✧ bienvenue sur mon space !! ✧ ${POSTS[0] ? `nouvel article : « ${esc(POSTS[0].titre)} » ✧ ` : ""}n'oublie pas de signer le livre d'or ✧ change de layout en haut à droite ✧</span></div></section>
+          <div class="marquee" aria-hidden="true"><span>✧ bienvenue sur mon space !! ✧ ${POSTS[0] ? `nouvel article : « ${esc(POSTS[0].titre)} » ✧ ` : ""}n'oublie pas de signer le livre d'or</span></div></section>
         ${bientot.length ? box(`Bientôt sur le blog <a href="blog.html">(voir tout)</a>`, `<ul class="rows">${bientot.map(b =>
           `<li><span class="d">${esc(dateShort(b.date))}</span><span class="t">${esc(b.titre)}</span><span class="c">${esc(catName(b.cat))}</span></li>`).join("")}</ul>`) : ""}
         ${box(`Derniers articles de ${esc(S.pseudo)} <a href="blog.html">[S'abonner à ce blog]</a>`, `<div class="pad latest">
@@ -408,8 +398,6 @@
 
   /* ---------- clics partagés ---------- */
   document.addEventListener("click", e => {
-    const lay = e.target.closest("[data-layout]");
-    if (lay) { e.preventDefault(); setLayout(layoutName() === "glitter" ? "classic" : "glitter"); return; }
     const t = e.target.closest("[data-toast]");
     if (t) { e.preventDefault(); toast(t.dataset.toast); }
   });
@@ -420,8 +408,6 @@
     CATS = D.categories || [];
     CLOUD = window.SB.cloud(S);
     POSTS = [...(D.posts || [])].filter(p => p && p.slug).sort((a, b) => String(b.date).localeCompare(a.date));
-    let saved = null; try { saved = localStorage.getItem("sb-layout"); } catch (e) {}
-    if (!saved && (S.layoutDefaut === "classic" || S.layoutDefaut === "glitter")) setLayout(S.layoutDefaut, true);
     if (PAGE === "home") document.title = `${S.titreSite || "mon★space"} · ${S.pseudo}`;
     try { if (!sessionStorage.getItem("sb-seen")) { sessionStorage.setItem("sb-seen", "1"); store.set("sb-visits", store.get("sb-visits", 0) + 1); } } catch (e) {}
     shell();

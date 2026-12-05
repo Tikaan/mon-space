@@ -2,7 +2,7 @@
 
 Un blog statique (HTML, CSS, JavaScript, sans serveur) avec l'esthétique des profils MySpace de 2006 :
 polices **Verdana, Arial, sans-serif, Helvetica** (la pile exacte de MySpace et SpaceHey), Tahoma pour les petits
-textes et **Silkscreen** (Google Fonts) pour les blinkies. Deux layouts : *glitter* (fond étoilé) et *classique* (bleu).
+textes et **Silkscreen** (Google Fonts) pour les blinkies. Layout *glitter* (fond noir étoilé).
 
 Le blog s'héberge gratuitement sur **GitHub Pages**, et on le modifie depuis la page **`admin.html`**.
 

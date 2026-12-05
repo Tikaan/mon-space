@@ -301,7 +301,6 @@
         () => ({ auteur: "", date: SB.today(), texte: "" }), "+ Ajouter un message"));
     if (tab === "apparence") return box("Apparence", `<div class="form">
         ${F("Nom du site (logo)", "site.titreSite", { help: "le texte jusqu'à l'étoile ★ s'affiche en gras" })}
-        ${F("Layout par défaut", "site.layoutDefaut", { type: "select", options: [["glitter", "Glitter (fond noir étoilé)"], ["classic", "Classique (bleu MySpace)"]], help: "les visiteurs peuvent toujours changer avec le bouton Layout" })}
         ${F("Le compteur de visites commence à", "site.compteurDepart", { type: "number", num: true })}
       </div>`) + musicBox() + box("Blinkies", `<p class="intro">trois ou quatre mots max, elles font 150 × 20 pixels.</p>` +
       listEd("site.blinkies", [{ key: null, label: "Texte de la blinkie" }], () => "nouvelle blinkie", "+ Ajouter une blinkie"));

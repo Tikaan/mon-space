@@ -1,13 +1,13 @@
 /*
   VOICE   : un profil MySpace/SpaceHey de 2006, bavard, bricolé à la main, tendre.
   IDEA    : le blog EST une page de profil : colonne d'infos à gauche, encadrés à droite, top 8.
-  PICTURE : avatar pixel + fond (éclaboussures bleues en "classique", étoiles néon en "glitter").
+  PICTURE : avatar pixel + fond noir aux étoiles néon (layout "glitter").
   TYPE    : Verdana, Arial, sans-serif, Helvetica (la pile exacte de MySpace/SpaceHey),
             Tahoma pour les petits textes, Silkscreen (pixel) pour les blinkies.
   LAYOUT  : barre bleue + menu, 2 colonnes (300px / reste), empilées sous 760px.
 */
 
-/* ---------- variables : layout "classique" (image 1) ---------- */
+/* ---------- variables de base (surchargées par html.glitter juste en dessous) ---------- */
 :root {
   --font: verdana, arial, sans-serif, helvetica;
   --small: tahoma, verdana, arial, sans-serif;
@@ -90,24 +90,6 @@ button, input, textarea { font: inherit; }
 :focus-visible { outline: 2px solid var(--link-hover); outline-offset: 2px; }
 img { max-width: 100%; display: block; }
 
-/* ---------- fond classique : éclaboussures bleues ---------- */
-html.classic body {
-  background:
-    radial-gradient(circle at 88% 12%, rgba(30, 110, 200, .55) 0 7%, transparent 22%),
-    radial-gradient(ellipse 55% 38% at 10% 72%, rgba(80, 155, 230, .5), transparent 70%),
-    radial-gradient(ellipse 30% 22% at 60% 40%, rgba(150, 200, 245, .55), transparent 70%),
-    repeating-radial-gradient(circle at 82% 88%, transparent 0 22px, rgba(40, 110, 200, .14) 22px 25px),
-    linear-gradient(160deg, #f6f9fe 0%, #d2e5f8 42%, #f3f8fe 58%, #bcd8f2 100%);
-  background-attachment: fixed;
-}
-html.classic body::before {
-  content: "";
-  position: fixed; inset: 0;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 800' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M-40 520 C 220 380 420 640 700 430 S 980 250 1080 300' fill='none' stroke='%23121c3a' stroke-width='9' stroke-linecap='round' opacity='.55'/%3E%3Cpath d='M-40 560 C 240 430 430 690 720 470 S 990 300 1080 350' fill='none' stroke='%233f7fd0' stroke-width='3' opacity='.5'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='3' opacity='.8'%3E%3Ccircle cx='860' cy='640' r='70'/%3E%3Ccircle cx='860' cy='640' r='110' stroke-dasharray='14 10'/%3E%3Ccircle cx='860' cy='640' r='150' stroke-width='1.5'/%3E%3C/g%3E%3Cg fill='%2382b6ea' opacity='.6'%3E%3Ccircle cx='120' cy='120' r='38'/%3E%3Ccircle cx='175' cy='95' r='14'/%3E%3Ccircle cx='70' cy='180' r='9'/%3E%3Ccircle cx='520' cy='90' r='6'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat;
-  z-index: -1;
-}
-
 /* ---------- fond glitter : étoiles néon + lignes fluo ---------- */
 html.glitter body {
   background:
@@ -164,7 +146,6 @@ html.glitter .btn, html.glitter .search button { background: #ff4fd8; color: #1b
 .nav a:last-child { border-right: 0; }
 .nav a.on { font-weight: bold; text-decoration: underline; }
 html.glitter .nav a:hover { color: #fff200; text-shadow: 0 0 6px #ff4fd8; }
-.nav .lay { margin-left: auto; font-weight: bold; }
 
 /* ---------- grille ---------- */
 .wrap { padding-block: 16px 30px; }
@@ -186,7 +167,6 @@ html.glitter .nav a:hover { color: #fff200; text-shadow: 0 0 6px #ff4fd8; }
 }
 html.glitter .box > h2 { text-shadow: 0 0 6px rgba(255, 79, 216, .5); }
 .box > h2 a { color: inherit; font-weight: normal; font-size: 12px; }
-html.classic .box > h2 a { color: #fff; }
 .pad { padding: 9px 10px; }
 .plain { background: transparent; border: 0; box-shadow: none; }
 
@@ -277,7 +257,6 @@ html.glitter .rows li { border-bottom: 1px dashed rgba(255, 255, 255, .2); }
 .latest .all { display: inline-block; margin-top: 4px; font-weight: bold; }
 
 .blurb h4 { margin: 4px 0 4px; font-size: 14px; color: var(--accent); }
-html.classic .blurb h4 { color: #0b2f99; }
 .blurb p { margin: 0 0 12px; font-size: 14px; line-height: 1.65; }
 
 .fcount { margin: 0 0 8px; font-weight: bold; font-size: 13px; }
@@ -342,7 +321,6 @@ html.glitter .article h1 { text-shadow: 1px 1px 0 #ff4fd8, 0 0 8px rgba(255, 242
 .prose p, .prose ul, .prose ol { margin: 0 0 14px; }
 .prose li { margin-bottom: 3px; }
 .prose h3 { font: bold 17px var(--font); margin: 18px 0 6px; color: var(--accent); }
-html.classic .prose h3 { color: #0b2f99; }
 .prose blockquote { margin: 12px 0; padding: 6px 14px; border-left: 4px solid var(--quote); font-style: italic; color: var(--quote); font-size: 16px; }
 .prose pre { background: var(--code-bg); border: 1px dashed var(--box-line); padding: 10px; font: 12.5px/1.5 "Courier New", monospace; overflow-x: auto; }
 .prose code { background: var(--code-bg); padding: 0 4px; font: 13px "Courier New", monospace; overflow-wrap: anywhere; }
@@ -353,7 +331,6 @@ html.classic .prose h3 { color: #0b2f99; }
 
 /* ---------- pied de page ---------- */
 .foot { text-align: center; font-size: 12.5px; padding: 18px 12px 30px; color: var(--muted); }
-html.classic .foot { color: #24345f; }
 .foot p { margin: 4px 0; }
 .foot .badges { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .badge88 { width: 88px; height: 31px; display: grid; place-items: center; font: 8px/1.1 var(--pixel); text-transform: uppercase; border: 1px solid #000; text-align: center; }
@@ -374,7 +351,6 @@ html.glitter .toast { background: #1b0b3a; color: #fff200; border: 2px dashed #f
   .grid { grid-template-columns: minmax(0, 1fr); }
   body:not([data-page="home"]) .col-r { order: -1; }
   .top-links { margin-left: 0; }
-  .nav .lay { margin-left: 0; }
   .pcard { grid-template-columns: 150px 1fr; }
 }
 @media (max-width: 480px) {

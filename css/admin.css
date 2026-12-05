@@ -6,7 +6,6 @@
 .pubbar .in { max-width: 1000px; margin: 0 auto; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 13.5px; }
 .pubbar .st { flex: 1 1 280px; }
 .pubbar .st b { color: #fff200; }
-html.classic .pubbar .st b { color: #fff6a8; }
 .pubbar a { color: #fff; text-decoration: underline; }
 .pubbar .warn { background: #fff6a8; color: #000; padding: 2px 6px; font-weight: bold; }
 
