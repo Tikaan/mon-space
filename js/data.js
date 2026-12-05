@@ -66,7 +66,7 @@ window.DATA = {
       }
     ],
     "chanson": {
-      "titre": "Video Project 20",
+      "titre": "triple baka",
       "artiste": "Hatsune Miku",
       "fichier": "audio/video-project-20-mxay5gj7.m4a"
     },
