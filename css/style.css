@@ -70,7 +70,7 @@ html.glitter {
   --input-bg: #160a33;
   --code-bg: #160a33;
   --quote: #ff7ad9;
-  --shadow: 0 0 18px rgba(255, 79, 216, .25);
+  --shadow: none;
   --glow: 0 0 6px currentColor;
 }
 

@@ -145,21 +145,21 @@ window.SB = (() => {
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const area = W * H;
-      dust = Array.from({ length: Math.round(area / 1900) }, () => ({
+      dust = Array.from({ length: Math.round(area / 750) }, () => ({
         x: R() * W, y: R() * H, r: R() ** 4 * 1.6 + .35, c: pick(DUST),
         a: .3 + R() * .7, sp: .4 + R() * 1.8, ph: R() * TAU, z: .2 + R() * .8 }));
       // voie lactée : même angle que la bande CSS (118deg), étoiles serrées autour de la diagonale
       const ux = .469, uy = -.883, L = Math.hypot(W, H) / 2, gauss = () => (R() + R() + R() - 1.5) / 1.5;
-      for (let i = 0; i < Math.round(area / 2600); i++) {
+      for (let i = 0; i < Math.round(area / 1300); i++) {
         const u = (R() * 2 - 1) * L, v = gauss() * Math.min(W, H) * .13;
         const x = W / 2 + ux * u - uy * v, y = H / 2 + uy * u + ux * v;
         if (x < 0 || x > W || y < 0 || y > H) continue;
         dust.push({ x, y, r: R() ** 5 * 1.2 + .3, c: pick(DUST), a: .2 + R() * .6, sp: .4 + R() * 1.8, ph: R() * TAU, z: .2 + R() * .3 });
       }
-      glints = Array.from({ length: Math.round(area / 45000) + 6 }, () => ({
+      glints = Array.from({ length: Math.round(area / 20000) + 10 }, () => ({
         x: R() * W, y: R() * H, s: 4 + R() * 8, c: R() < .45 ? "#ffffff" : pick(NEON),
         sp: .25 + R() * .6, ph: R() * TAU, z: .5 + R() * .5 }));
-      neons = Array.from({ length: Math.round(area / 110000) + 4 }, () => ({
+      neons = Array.from({ length: Math.round(area / 55000) + 6 }, () => ({
         x: R() * W, y: R() * H, s: 7 + R() * 11, c: pick(NEON), fill: R() < .3,
         rot: R() * TAU, vr: (R() - .5) * .00035, sp: .3 + R() * .5, ph: R() * TAU, z: .6 + R() * .4 }));
     }
