@@ -60,3 +60,10 @@ Sans token, personne ne peut modifier le blog : la page `admin.html` est visible
 ## Tester sur son ordi
 
 Double-clique sur `index.html`. L'admin, elle, a besoin d'être en ligne (GitHub Pages) pour publier.
+
+## Commentaires partagés (Supabase)
+
+Les commentaires des articles et le livre d'or sont stockés sur Supabase (projet `mon-space`), donc visibles par tout le monde.
+- `supabase.sql` crée la table et les règles de sécurité : tout le monde peut lire et écrire, personne ne peut modifier ou supprimer.
+- L'adresse du projet et la clé publique sont dans `js/data.js` (`site.supabaseUrl`, `site.supabaseKey`). Elles sont faites pour être publiques.
+- Modération : admin → onglet « Commentaires ». Choisis une fois un mot de passe de modération (8 caractères minimum), puis supprime les messages indésirables.
