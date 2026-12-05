@@ -51,31 +51,18 @@ window.DATA = {
       },
       {
         "nom": "13_soeurteen_13",
-        "seed": 23
+        "seed": 23,
+        "photo": "img/465c1deb4e73234cfb65bcdb9d026e-mxaykcg5.jpg"
       },
       {
-        "nom": "xX_noa_Xx",
-        "seed": 41
+        "nom": "tobio9__",
+        "seed": 41,
+        "photo": "img/3d0382fd2df5beeffe95ef1814921b-mxayfmef.jpg"
       },
       {
-        "nom": "sk8.lou",
-        "seed": 58
-      },
-      {
-        "nom": "glitterbb",
-        "seed": 77
-      },
-      {
-        "nom": "jules.wav",
-        "seed": 90
-      },
-      {
-        "nom": "cosmo_kid",
-        "seed": 112
-      },
-      {
-        "nom": "inès★",
-        "seed": 131
+        "nom": "Mokubabyinnyc",
+        "seed": 58,
+        "photo": "img/daf6f9e83cf4a946c45cb6e2244bc5-mxayf5ml.jpg"
       }
     ],
     "chanson": {
