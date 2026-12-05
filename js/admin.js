@@ -52,7 +52,7 @@
   });
   function errMsg(e) {
     if (e instanceof TypeError) return "impossible de joindre GitHub (connexion internet ?)";
-    if (e.status === 401) return "token refusé : il est faux ou a expiré";
+    if (e.status === 401) return "GitHub ne reconnaît pas ce token : il a sûrement été mal copié, ou il a été supprimé / régénéré depuis. sur GitHub, clique « Regenerate token », copie le nouveau code avec le bouton 📋 et colle-le ici.";
     if (e.status === 403) return "ce token n'a pas le droit d'écrire ici (il faut « Contents : Read and write »)";
     if (e.status === 404) return e.msg && e.msg.includes("data.js") ? e.msg : "dépôt introuvable : vérifie le nom d'utilisateur, le dépôt, et que le token y a accès";
     if (e.status === 422) return "GitHub a refusé : " + (e.msg || "requête invalide") + " (la branche existe ?)";
@@ -368,8 +368,14 @@
       </main>`;
     $("#login").addEventListener("submit", async e => {
       e.preventDefault();
-      const cand = { owner: $("#l-owner").value.trim(), repo: $("#l-repo").value.trim(), branch: $("#l-branch").value.trim(), token: $("#l-token").value.trim() };
+      // on enlève espaces, retours à la ligne et guillemets qui se glissent au copier-coller
+      const token = $("#l-token").value.replace(/[\s"'`]+/g, "");
+      const cand = { owner: $("#l-owner").value.trim(), repo: $("#l-repo").value.trim(), branch: $("#l-branch").value.trim(), token };
       const remember = $("#l-remember").checked;
+      if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(token)) {
+        renderLogin("ce que tu as collé ne ressemble pas à un token GitHub : il doit commencer par github_pat_ et faire environ 90 caractères. sur GitHub, clique « Regenerate token » puis le bouton 📋 copier juste à côté du code.");
+        return;
+      }
       renderLogin("", true);
       try { await connect(cand, remember); }
       catch (err) { auth = null; renderLogin(errMsg(err)); }
