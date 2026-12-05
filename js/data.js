@@ -105,6 +105,10 @@ window.DATA = {
   },
   "categories": [
     {
+      "id": "analyse",
+      "nom": "Analyse"
+    },
+    {
       "id": "journal",
       "nom": "Journal"
     },
@@ -115,10 +119,6 @@ window.DATA = {
     {
       "id": "culture-web",
       "nom": "Culture web"
-    },
-    {
-      "id": "analyse",
-      "nom": "Analyse"
     }
   ],
   "posts": [
