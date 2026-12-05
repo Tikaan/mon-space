@@ -1,0 +1,96 @@
+/* Interface admin : mêmes encadrés que le site, façon "Edit Your Profile" de SpaceHey. */
+.adm { grid-template-columns: 240px minmax(0, 1fr); }
+
+/* barre de publication collante */
+.pubbar { position: sticky; top: 0; z-index: 20; background: var(--nav); color: #fff; border-bottom: 2px solid var(--nav-line); }
+.pubbar .in { max-width: 1000px; margin: 0 auto; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 13.5px; }
+.pubbar .st { flex: 1 1 280px; }
+.pubbar .st b { color: #fff200; }
+html.classic .pubbar .st b { color: #fff6a8; }
+.pubbar a { color: #fff; text-decoration: underline; }
+.pubbar .warn { background: #fff6a8; color: #000; padding: 2px 6px; font-weight: bold; }
+
+.btn.big { height: 34px; padding: 0 16px; font-size: 13.5px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.danger { background: #d83a3a; color: #fff; border-color: #7a0000; }
+.btn.light { background: transparent; color: var(--link); border: 1px solid var(--box-line); }
+.pubbar .btn.light { color: #fff; border-color: #fff; }
+
+/* onglets */
+.tabs { display: grid; gap: 2px; padding: 6px; }
+.tabs button { all: unset; cursor: pointer; padding: 9px 10px; font-weight: bold; font-size: 14px; color: var(--link); display: flex; justify-content: space-between; }
+.tabs button:hover { text-decoration: underline; color: var(--link-hover); }
+.tabs button:focus-visible { outline: 2px solid var(--link-hover); }
+.tabs button.on { background: var(--label-bg); color: var(--cell-ink); }
+.tabs small { font-weight: normal; color: var(--muted); }
+
+/* formulaires */
+.intro { margin: 0; padding: 12px 12px 0; font-size: 13.5px; color: var(--muted); }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 12px; }
+.fld { display: grid; gap: 4px; align-content: start; }
+.fld.wide { grid-column: 1 / -1; }
+.fld label, .lbl { font-weight: bold; font-size: 13.5px; }
+.fld small { font-size: 12.5px; color: var(--muted); }
+.adm input:not([type=checkbox]), .adm select, .adm textarea {
+  width: 100%; font: 15px/1.45 var(--font); padding: 7px 9px;
+  border: 1px solid var(--box-line); background: var(--input-bg); color: var(--ink); border-radius: 0;
+}
+.adm textarea { resize: vertical; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 13.5px; }
+.check input { width: 18px; height: 18px; }
+.err { margin: 0 12px 12px; padding: 8px 10px; background: #ffd6d6; color: #7a0000; border: 1px solid #d83a3a; font-weight: bold; font-size: 13.5px; }
+.err:empty { display: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 12px; align-items: center; }
+
+/* listes éditables */
+.led { padding: 12px; display: grid; gap: 8px; }
+.lrow { display: grid; grid-template-columns: var(--cols) auto; gap: 6px; align-items: center; }
+.lbtn { display: flex; gap: 3px; }
+.lbtn button { min-width: 34px; height: 34px; border: 1px solid var(--box-line); background: var(--label-bg); color: var(--cell-ink); cursor: pointer; font: bold 14px var(--font); }
+.lbtn button.armed { background: #d83a3a; color: #fff; padding: 0 8px; }
+.led > .btn { justify-self: start; height: 34px; }
+.av { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--box-line); }
+.av svg { width: 80%; height: auto; }
+
+/* liste des articles */
+.plist { list-style: none; margin: 0; padding: 0; }
+.prow { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 8em auto; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--value-bg); font-size: 14px; }
+html.glitter .prow { border-bottom: 1px dashed rgba(255, 255, 255, .2); }
+.prow .t { font-weight: bold; }
+.prow .d, .prow .c { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.prow .b { display: flex; gap: 6px; }
+
+/* éditeur d'article */
+.mdbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 12px 0; }
+.mdbar button { min-width: 36px; height: 34px; padding: 0 8px; border: 1px solid var(--box-line); background: var(--label-bg); color: var(--cell-ink); cursor: pointer; font: bold 13px var(--font); }
+.mdbar button:hover { background: var(--value-bg); }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 8px 12px 12px; }
+.adm #editor { min-height: 460px; font: 14px/1.6 "Courier New", monospace; }
+.pv { border: 1px dashed var(--box-line); padding: 6px 14px; max-height: 620px; overflow: auto; }
+.pv .prose { font-size: 15px; }
+.pvlabel { font-size: 12.5px; color: var(--muted); margin: 0 0 4px; }
+details.help { padding: 0 12px 12px; font-size: 13px; }
+details.help summary { cursor: pointer; font-weight: bold; color: var(--link); }
+details.help code { background: var(--code-bg); padding: 0 4px; }
+.mdhelp { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin-top: 8px; }
+
+/* photo de profil */
+.photo { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; padding: 12px; align-items: start; }
+.photo .pic { width: 130px; }
+
+.steps { margin: 0; padding: 0 12px 12px 34px; font-size: 13.5px; line-height: 1.6; }
+.steps li { margin-bottom: 4px; }
+.note { margin: 0 12px 12px; font-size: 13px; color: var(--muted); }
+.or { text-align: center; color: var(--muted); margin: 4px 0 12px; }
+
+@media (max-width: 760px) {
+  .adm { grid-template-columns: minmax(0, 1fr); }
+  body[data-page="admin"] .adm .col-r { order: 0; }
+  .tabs { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .form, .editor { grid-template-columns: minmax(0, 1fr); }
+  .lrow { grid-template-columns: minmax(0, 1fr); padding-bottom: 8px; border-bottom: 1px dashed var(--box-line); }
+  .lbtn { justify-content: flex-end; }
+  .prow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .adm input:not([type=checkbox]), .adm select, .adm textarea { font-size: 16px; }
+  .adm #editor { min-height: 320px; }
+}
