@@ -24,23 +24,23 @@ window.DATA = {
       ],
       [
         "Musique",
-        "Paramore, Gorillaz, Yeah Yeah Yeahs, Justice, la pop chiptune, les bandes-son de jeux vidéo"
+        "Avril Lavigne, Gorillaz, Olivia Rodrigo, Hatsune Miku, les OST d'animes"
       ],
       [
         "Films",
-        "Lost in Translation, Scott Pilgrim, Coraline, Le Fabuleux Destin d'Amélie Poulain"
+        "Spider-man Across the Spider-Verse, Chainsaw Man: Reze, Les Noces Funèbres, Le Fabuleux Destin d'Amélie Poulain"
       ],
       [
-        "Télé",
-        "Skins, Gilmore Girls, les vieux clips à 3h du matin"
+        "Séries",
+        "Malcolm, Gossip Girl, Suburgatory"
       ],
       [
         "Livres",
-        "Persepolis, Le Petit Prince, tous les mangas de CLAMP"
+        "Orgeuil et Préjugés, Le Petit Prince, Jojo's Bizarre Adventure"
       ],
       [
         "Héros",
-        "Matthew Carter (il a dessiné Verdana, respect éternel)"
+        "Hirohiko Araki et Matthew Carter (il a dessiné Verdana, respect éternel)"
       ]
     ],
     "amis": [
