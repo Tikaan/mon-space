@@ -58,13 +58,19 @@
   const D_ = "img/deco/";
   const DECO = {
     // 1 et 2 à gauche, 3 et 4 à droite
-    stickers: [D_ + "sticker-licorne.png", D_ + "stamp-monika.png", D_ + "sticker-ourson.png", D_ + "stamp-miku.gif"],
+    stickers: [D_ + "sticker-licorne.png", D_ + "blinkie-rondoudou.gif", D_ + "sticker-ourson.png", D_ + "stamp-miku.gif"],
     // 3 au-dessus du menu, 3 en dessous
     blinkies: [D_ + "blinkie-mcr.gif", D_ + "blinkie-online-friends.gif", D_ + "blinkie-run-away.gif",
-      D_ + "blinkie-woh-my-g.gif", D_ + "blinkie-h8rz.gif", D_ + "blinkie-addicted-pc.gif"],
+      D_ + "blinkie-cuillere.gif", D_ + "blinkie-h8rz.gif", D_ + "blinkie-addicted-pc.gif"],
     // stamps sous la musique, dans la colonne de gauche
-    stamps: [D_ + "stamp-etoiles.gif", D_ + "stamp-smiley.gif"]
+    stamps: [D_ + "stamp-etoiles.gif", D_ + "stamp-smiley.gif"],
+    // encadré "Blog de …" sur l'accueil : un blinkie à gauche du titre, un à droite
+    banniere: [D_ + "blinkie-welcome.gif", D_ + "stamp-monika.png"],
+    // petits blinkies à côté des titres roses des encadrés (accueil + colonne de gauche)
+    titres: { bientot: D_ + "blinkie-zzz.gif", derniers: D_ + "blinkie-woh-my-g.gif", apropos: D_ + "blinkie-yeux.gif",
+      profil: D_ + "stamp-rei.gif", infos: D_ + "blinkie-gaming.gif", interets: D_ + "blinkie-noir.gif" }
   };
+  const hdeco = (titre, src) => `<span class="htitle">${titre}${src ? `<img class="hdeco" src="${esc(src)}" alt="" aria-hidden="true">` : ""}</span>`;
   const decoImg = (src, label) => src ? `<img src="${esc(src)}" alt="">` : `<span class="ph-deco">${label}</span>`;
   const decoRow = (list, from) => `<div class="blinkrow" aria-hidden="true">${list.map((s, i) => `<span class="bk">${decoImg(s, "blinkie " + (from + i))}</span>`).join("")}</div>`;
 
@@ -167,7 +173,7 @@
 
   function profileColumn() {
     return `
-      ${box("Profil", `<div class="pcard">
+      ${box(hdeco("Profil", DECO.titres.profil), `<div class="pcard">
         <div class="pic">${profilePic()}</div>
         <div class="pinfo">
           <h1 class="pname">${esc(S.pseudo)}</h1>
@@ -178,13 +184,13 @@
       </div>`, "profil")}
       <p class="mood"><b>Humeur :</b> ${esc(S.humeur)}</p>
       <p class="viewmy">Voir mon : <a href="blog.html">Blog</a> | <a href="blog.html#archives">Archives</a></p>
-      ${box("Infos du blog", `<table class="info"><tbody>
+      ${box(hdeco("Infos du blog", DECO.titres.infos), `<table class="info"><tbody>
         <tr><th>Auteur·e</th><td>${esc(S.pseudo)}</td></tr>
         ${S.depuis ? `<tr><th>Depuis</th><td>${esc(dateLong(S.depuis))}</td></tr>` : ""}
         <tr><th>Articles</th><td>${POSTS.length} article${POSTS.length > 1 ? "s" : ""}</td></tr>
         <tr><th>Visites</th><td><span class="counter" id="visits" aria-label="visites">${"------".split("").map(d => `<b>${d}</b>`).join("")}</span></td></tr>
       </tbody></table>`)}
-      ${(S.interets || []).length ? box(`Intérêts de ${esc(S.pseudo)}`, `<table class="info"><tbody>${S.interets.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`) : ""}
+      ${(S.interets || []).length ? box(hdeco(`Intérêts de ${esc(S.pseudo)}`, DECO.titres.interets), `<table class="info"><tbody>${S.interets.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`) : ""}
       ${playerBox(S.chanson.fichier ? "" : " · chiptune maison")}
       ${stamps()}`;
   }
@@ -196,14 +202,17 @@
     app.innerHTML = `
       <aside class="col-l">${profileColumn()}</aside>
       <main class="col-r">
-        <section class="box"><div class="friend-banner">Blog de ${esc(S.pseudo)}</div>
+        <section class="box"><div class="friend-banner">
+          <img class="fb-side" src="${esc(DECO.banniere[0])}" alt="" aria-hidden="true">
+          <span>Blog de ${esc(S.pseudo)}</span>
+          <img class="fb-side" src="${esc(DECO.banniere[1])}" alt="" aria-hidden="true"></div>
           <div class="marquee" aria-hidden="true"><span>✧ bienvenue sur mon space !! ✧ ${POSTS[0] ? `nouvel article : « ${esc(POSTS[0].titre)} » ✧ ` : ""}n'oublie pas de signer le livre d'or</span></div></section>
-        ${bientot.length ? box(`Bientôt sur le blog <a href="blog.html">(voir tout)</a>`, `<ul class="rows">${bientot.map(b =>
+        ${bientot.length ? box(`${hdeco("Bientôt sur le blog", DECO.titres.bientot)} <a href="blog.html">(voir tout)</a>`, `<ul class="rows">${bientot.map(b =>
           `<li><span class="d">${esc(dateShort(b.date))}</span><span class="t">${esc(b.titre)}</span><span class="c">${esc(catName(b.cat))}</span></li>`).join("")}</ul>`) : ""}
-        ${box(`Derniers articles de ${esc(S.pseudo)} <a href="blog.html">[S'abonner à ce blog]</a>`, `<div class="pad latest">
+        ${box(`${hdeco("Derniers articles de " + esc(S.pseudo), DECO.titres.derniers)} <a href="blog.html">[S'abonner à ce blog]</a>`, `<div class="pad latest">
           ${latest.length ? latest.map(p => `<p><span class="t">${esc(p.titre)}</span> (<a href="article.html#${esc(p.slug)}">lire la suite</a>)</p>`).join("") : `<p class="muted">pas encore d'article.</p>`}
           <a class="all" href="blog.html">[Voir tous les articles]</a></div>`)}
-        ${box(`À propos de ${esc(S.pseudo)}`, `<div class="pad blurb">
+        ${box(hdeco(`À propos de ${esc(S.pseudo)}`, DECO.titres.apropos),`<div class="pad blurb">
           <h4>À propos de moi :</h4><p>${esc(S.apropos)}</p>
           <h4>Qui j'aimerais rencontrer :</h4><p>${esc(S.rencontrer)}</p></div>`)}
         ${box(`Friend Space de ${esc(S.pseudo)}`, `<div class="pad">

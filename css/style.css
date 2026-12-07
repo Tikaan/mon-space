@@ -4,8 +4,13 @@
   PICTURE : avatar pixel + fond noir aux étoiles néon (layout "glitter").
   TYPE    : Verdana, Arial, sans-serif, Helvetica (la pile exacte de MySpace/SpaceHey),
             Tahoma pour les petits textes, Silkscreen (pixel) pour les blinkies.
-  LAYOUT  : barre bleue + menu, 2 colonnes (300px / reste), empilées sous 760px.
+  LAYOUT  : barre bleue + menu, 2 colonnes (330px / reste), empilées sous 760px.
 */
+
+/* ---------- curseur arc-en-ciel partout (texte des champs : curseur texte normal) ---------- */
+html, body, * { cursor: url("../img/cursor.png") 0 0, auto !important; }
+input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+textarea, [contenteditable="true"] { cursor: text !important; }
 
 /* ---------- variables de base (surchargées par html.glitter juste en dessous) ---------- */
 :root {
@@ -144,7 +149,7 @@ html.glitter .nav a:hover { color: #fff200; }
 
 /* ---------- grille ---------- */
 .wrap { padding-block: 16px 30px; }
-.grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+.grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; align-items: start; }
 
 /* ---------- encadrés ---------- */
 .box {
@@ -214,6 +219,13 @@ html.glitter .pic { border-color: #fff; background: radial-gradient(circle at 30
 /* ---------- colonne de droite ---------- */
 .friend-banner { text-align: center; padding: 26px 12px; font: bold 21px/1.2 var(--font); }
 html.glitter .friend-banner { color: #7ff6ff; }
+.friend-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 23px 14px; }
+.fb-side { width: auto; height: auto; max-height: 56px; flex: none; }
+@media (max-width: 520px) { .fb-side { display: none; } .friend-banner { justify-content: center; } }
+.htitle { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.hdeco { height: 20px; width: auto; vertical-align: middle; }
+.col-l .box > h2 { align-items: center; }
+.col-l .hdeco { height: 30px; }
 .marquee { overflow: hidden; white-space: nowrap; border-top: 1px dashed var(--box-line); font-size: 13px; padding: 4px 0; color: var(--accent); font-weight: bold; }
 .marquee span { display: inline-block; padding-left: 100%; animation: marquee 18s linear infinite; }
 @keyframes marquee { to { transform: translateX(-100%); } }
