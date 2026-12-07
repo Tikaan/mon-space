@@ -44,6 +44,11 @@ Le blog s'héberge gratuitement sur **GitHub Pages**, et on le modifie depuis la
 Les articles s'écrivent en **Markdown** (boutons de mise en forme et aperçu dans l'éditeur) :
 `**gras**`, `*italique*`, `## intertitre`, `- liste`, `> citation`, `[lien](https://…)`, `![image](img/photo.jpg)`.
 
+La 2e barre de l'éditeur change la **police**, la **taille** et la **couleur** du texte sélectionné. Elle écrit des balises
+`{police=comic}…{/police}`, `{taille=grand}…{/taille}` et `{couleur=#ff4fd8}…{/couleur}`, que l'on peut aussi taper à la main
+(polices : verdana, arial, tahoma, trebuchet, comic, georgia, times, courier, impact, pixel ; tailles : minuscule, petit,
+grand, tres-grand, enorme ; couleurs au format `#rrggbb`).
+
 **Sécurité :** le token ne quitte jamais ton navigateur (il est envoyé uniquement à `api.github.com`). Ne le partage pas,
 limite-le à ce dépôt, mets-lui une date d'expiration, et décoche « rester connecté » sur un ordinateur partagé.
 Sans token, personne ne peut modifier le blog : la page `admin.html` est visible, mais elle ne peut rien publier.

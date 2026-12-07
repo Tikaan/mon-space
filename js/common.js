@@ -17,6 +17,36 @@ window.SB = (() => {
 
   /* ---------- mini Markdown (sûr : tout le HTML est échappé) ---------- */
   const safeUrl = u => /^\s*(javascript|vbscript|data):/i.test(u) ? "#" : u.trim();
+  /* style du texte : {police=comic}…{/police}, {couleur=#ff4fd8}…{/couleur}, {taille=grand}…{/taille}
+     seules les valeurs de ces listes (et les couleurs #rrggbb) sont acceptées */
+  const POLICES = {
+    verdana: ["Verdana", "Verdana, Arial, sans-serif"],
+    arial: ["Arial", "Arial, Helvetica, sans-serif"],
+    tahoma: ["Tahoma", "Tahoma, Verdana, sans-serif"],
+    trebuchet: ["Trebuchet MS", "'Trebuchet MS', Arial, sans-serif"],
+    comic: ["Comic Sans MS", "'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', cursive"],
+    georgia: ["Georgia", "Georgia, 'Times New Roman', serif"],
+    times: ["Times New Roman", "'Times New Roman', Times, serif"],
+    courier: ["Courier New", "'Courier New', Courier, monospace"],
+    impact: ["Impact", "Impact, 'Arial Black', sans-serif"],
+    pixel: ["Silkscreen (pixel)", "Silkscreen, 'Courier New', monospace"]
+  };
+  const TAILLES = { minuscule: ["tout petit", ".75em"], petit: ["petit", ".875em"], grand: ["grand", "1.25em"], "tres-grand": ["très grand", "1.6em"], enorme: ["énorme", "2.2em"] };
+  const okColor = c => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
+  function styles(s) {
+    const re = /\{(police|couleur|taille)=([^}\s]+)\}((?:(?!\{\1=)[\s\S])*?)\{\/\1\}/g;
+    for (let n = 0; n < 20 && re.test(s); n++) {
+      re.lastIndex = 0;
+      s = s.replace(re, (m, k, v, t) => {
+        v = v.toLowerCase();
+        const css = k === "police" ? POLICES[v] && "font-family:" + POLICES[v][1]
+          : k === "taille" ? TAILLES[v] && "font-size:" + TAILLES[v][1]
+          : okColor(v) && "color:" + v;
+        return css ? `<span style="${css.replace(/"/g, "&quot;")}">${t}</span>` : t;
+      });
+    }
+    return s;
+  }
   function inline(s) {
     const codes = [];
     s = s.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
@@ -26,6 +56,7 @@ window.SB = (() => {
       .replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1<i>$2</i>")
       .replace(/(^|[\s(])_(?!\s)(.+?)_(?=[\s.,;:!?)]|$)/g, "$1<i>$2</i>")
       .replace(/~~(.+?)~~/g, "<s>$1</s>");
+    s = styles(s);
     return s.replace(/\u0000(\d+)\u0000/g, (m, i) => `<code>${codes[i]}</code>`);
   }
   function md(src) {
@@ -53,7 +84,7 @@ window.SB = (() => {
     flush();
     return out.join("\n");
   }
-  const plain = src => String(src || "").replace(/[#>*_`~\[\]()!-]/g, " ");
+  const plain = src => String(src || "").replace(/\{\/?(police|couleur|taille)(=[^}\s]*)?\}/g, "").replace(/[#>*_`~\[\]()!-]/g, " ");
 
   /* ---------- avatars pixel ---------- */
   const CAT = [
@@ -119,7 +150,7 @@ window.SB = (() => {
     };
   }
 
-  return { cloud, esc, MOIS, dateLong, dateShort, today, okDate, fold, slugify, md, plain, catSvg, sprite, seedOf, serialize, parse, loadData };
+  return { cloud, esc, POLICES, TAILLES, okColor, MOIS, dateLong, dateShort, today, okDate, fold, slugify, md, plain, catSvg, sprite, seedOf, serialize, parse, loadData };
 })();
 
 /* ---------- ciel étoilé (fond du layout glitter) ----------

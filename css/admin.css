@@ -66,6 +66,14 @@ html.glitter .prow { border-bottom: 1px dashed rgba(255, 255, 255, .2); }
 .mdbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 12px 0; }
 .mdbar button { min-width: 36px; height: 34px; padding: 0 8px; border: 1px solid var(--box-line); background: var(--label-bg); color: var(--cell-ink); cursor: pointer; font: bold 13px var(--font); }
 .mdbar button:hover { background: var(--value-bg); }
+.stybar { align-items: center; padding-top: 6px; }
+.adm .stybar select { width: auto; max-width: 12em; height: 34px; padding: 0 6px; border: 1px solid var(--box-line); background: var(--label-bg); color: var(--cell-ink); font: bold 13px var(--font); cursor: pointer; }
+.stybar .swatches { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-left: 6px; }
+.stybar .lbl { font: bold 13px var(--font); color: var(--cell-ink); margin-right: 3px; }
+.mdbar .sw { min-width: 0; width: 22px; height: 22px; padding: 0; border: 1px solid var(--box-line); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+.mdbar .sw:hover { outline: 2px solid var(--link); outline-offset: 1px; }
+.stybar .pick { position: relative; display: inline-grid; place-items: center; background: conic-gradient(#ff4fd8, #fff200, #7cff6b, #00c2e8, #9d5cff, #ff4fd8); color: #fff; font: bold 14px/1 var(--font); text-shadow: 0 0 2px #000; cursor: pointer; }
+.stybar .pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
 .editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 8px 12px 12px; }
 .adm #editor { min-height: 460px; font: 14px/1.6 "Courier New", monospace; }
 .pv { border: 1px dashed var(--box-line); padding: 6px 14px; max-height: 620px; overflow: auto; }

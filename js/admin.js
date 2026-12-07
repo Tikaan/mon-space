@@ -6,6 +6,8 @@
   const $ = s => document.querySelector(s);
   const app = $("#app"), bar = $("#pubbar"), toastEl = $("#toast");
   const DATA_PATH = "js/data.js", AUTH = "sb-admin-auth", DRAFT = "sb-admin-draft";
+  // couleurs proposées dans l'éditeur d'article (+ un sélecteur pour n'importe quelle autre)
+  const COULEURS = ["#ff4fd8", "#ff1f5a", "#ff8a1f", "#fff200", "#7cff6b", "#00c2e8", "#2b6bff", "#9d5cff", "#ffffff", "#9a9a9a", "#1a1030"];
 
   let D = null, sha = null, auth = null, dirty = false, tab = "profil", edit = -1;
   let status = "", lastCommit = "", draftFound = null, localData = null, armed = null, saveT;
@@ -341,6 +343,15 @@
         <button type="button" data-md="quote">« Citation »</button><button type="button" data-md="link">Lien</button><button type="button" data-md="code">Code</button>
         <button type="button" data-md="hr">Séparateur</button><button type="button" data-md="img">Image…</button>
       </div>
+      <div class="mdbar stybar" role="toolbar" aria-label="Style du texte">
+        <select data-sty="police" aria-label="Police d'écriture"><option value="">Police…</option>
+          ${Object.entries(SB.POLICES).map(([k, [n, css]]) => `<option value="${k}" style="font-family:${esc(css)}">${esc(n)}</option>`).join("")}</select>
+        <select data-sty="taille" aria-label="Taille du texte"><option value="">Taille…</option>
+          ${Object.entries(SB.TAILLES).map(([k, [n]]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select>
+        <span class="swatches" aria-label="Couleur du texte"><span class="lbl">Couleur :</span>
+          ${COULEURS.map(c => `<button type="button" class="sw" data-md="couleur" data-c="${c}" title="${c}" style="background:${c}"></button>`).join("")}
+          <label class="sw pick" title="autre couleur…">+<input type="color" data-sty="couleur" value="#ff4fd8"></label></span>
+      </div>
       <div class="editor">
         <div class="fld"><label for="editor">Texte de l'article</label><textarea id="editor" data-p="${b}.contenu">${esc(D.posts[edit].contenu || "")}</textarea></div>
         <div><p class="pvlabel">Aperçu</p><div class="pv"><div class="prose" id="preview"></div></div></div>
@@ -351,6 +362,9 @@
         <code>1. élément</code><span>liste numérotée</span><code>&gt; phrase</code><span>citation</span>
         <code>[texte](https://…)</code><span>lien</span><code>![description](img/photo.jpg)</code><span>image</span>
         <code>\`code\`</code><span>code dans le texte</span><code>---</code><span>ligne de séparation</span>
+        <code>{police=comic}texte{/police}</code><span>police : ${Object.keys(SB.POLICES).join(", ")}</span>
+        <code>{taille=grand}texte{/taille}</code><span>taille : ${Object.keys(SB.TAILLES).join(", ")}</span>
+        <code>{couleur=#ff4fd8}texte{/couleur}</code><span>couleur (code #rrggbb)</span>
         <span>ligne vide</span><span>nouveau paragraphe</span></div></details>`) +
       box("Commentaires affichés sous l'article", listEd(`${b}.commentaires`,
         [{ key: "auteur", label: "Auteur·e", w: "10em" }, { key: "date", type: "date", label: "Date", w: "11em" }, { key: "texte", label: "Commentaire", type: "textarea" }],
@@ -534,7 +548,7 @@
       return;
     }
 
-    if (t.dataset.md) { mdAction(t.dataset.md); return; }
+    if (t.dataset.md) { mdAction(t.dataset.md, t.dataset.c); return; }
 
     const a = t.dataset.a;
     if (a === "publish") publish(false);
@@ -581,7 +595,29 @@
     }
   });
 
-  function mdAction(k) {
+  /* police / taille / couleur : entoure chaque ligne sélectionnée de {k=v}…{/k}
+     (le début de ligne « ## », « - », « 1. », « > » reste devant, pour garder titres et listes) */
+  function styAction(k, v) {
+    const ta = $("#editor"); if (!ta || !v) return;
+    let s = ta.selectionStart, en = ta.selectionEnd;
+    const ph = { police: "texte dans une autre police", taille: "texte d'une autre taille", couleur: "texte en couleur" }[k];
+    const sel = ta.value.slice(s, en);
+    const out = (sel || ph).split("\n").map(l => {
+      const m = l.match(/^(\s*(?:#{1,6}\s+|[-*]\s+|\d+[.)]\s+|>\s?)?)(.*)$/);
+      return m[2].trim() ? `${m[1]}{${k}=${v}}${m[2]}{/${k}}` : l;
+    }).join("\n");
+    ta.focus();
+    ta.setRangeText(out, s, en, "select");
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  document.addEventListener("change", e => {
+    const k = e.target.dataset && e.target.dataset.sty; if (!k) return;
+    styAction(k, e.target.value);
+    if (e.target.tagName === "SELECT") e.target.value = "";
+  });
+
+  function mdAction(k, c) {
+    if (k === "couleur") { styAction("couleur", c); return; }
     const ta = $("#editor"); if (!ta) return;
     const wrap = (b, a, ph) => { const s = ta.selectionStart, en = ta.selectionEnd; const sel = ta.value.slice(s, en) || ph; ta.setRangeText(b + sel + a, s, en, "end"); };
     const prefix = p => { const s = ta.selectionStart, ls = ta.value.lastIndexOf("\n", s - 1) + 1; ta.setRangeText(p, ls, ls, "end"); };
