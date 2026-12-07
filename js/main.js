@@ -167,15 +167,15 @@
 
   function profileColumn() {
     return `
-      <h1 class="pname">${esc(S.pseudo)}</h1>
-      <div class="pcard">
+      ${box("Profil", `<div class="pcard">
         <div class="pic">${profilePic()}</div>
         <div class="pinfo">
+          <h1 class="pname">${esc(S.pseudo)}</h1>
           <p class="quote">${esc(S.citation)}</p>
           <p class="loc">${esc(S.age)}<br>${esc(S.ville)}<br>${esc(S.pays)}</p>
           <p class="loc muted">Dernière connexion :<br>${esc(dateShort(today()))}</p>
         </div>
-      </div>
+      </div>`, "profil")}
       <p class="mood"><b>Humeur :</b> ${esc(S.humeur)}</p>
       <p class="viewmy">Voir mon : <a href="blog.html">Blog</a> | <a href="blog.html#archives">Archives</a></p>
       ${box("Infos du blog", `<table class="info"><tbody>
@@ -196,7 +196,7 @@
     app.innerHTML = `
       <aside class="col-l">${profileColumn()}</aside>
       <main class="col-r">
-        <section class="box"><div class="friend-banner">${esc(S.pseudo)} est ton ami·e</div>
+        <section class="box"><div class="friend-banner">Blog de ${esc(S.pseudo)}</div>
           <div class="marquee" aria-hidden="true"><span>✧ bienvenue sur mon space !! ✧ ${POSTS[0] ? `nouvel article : « ${esc(POSTS[0].titre)} » ✧ ` : ""}n'oublie pas de signer le livre d'or</span></div></section>
         ${bientot.length ? box(`Bientôt sur le blog <a href="blog.html">(voir tout)</a>`, `<ul class="rows">${bientot.map(b =>
           `<li><span class="d">${esc(dateShort(b.date))}</span><span class="t">${esc(b.titre)}</span><span class="c">${esc(catName(b.cat))}</span></li>`).join("")}</ul>`) : ""}

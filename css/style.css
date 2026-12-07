@@ -167,9 +167,13 @@ html.glitter .nav a:hover { color: #fff200; }
 /* ---------- colonne de profil ---------- */
 .pname { font: bold 34px/1.05 var(--font); color: var(--name); margin: 0 0 8px; letter-spacing: -.5px; overflow-wrap: anywhere; }
 html.glitter .pname { font-size: 26px; text-shadow: 1px 1px 0 #ff4fd8; }
-.pcard { display: grid; grid-template-columns: 170px 1fr; gap: 10px; margin-bottom: 8px; }
-html.glitter .pcard { border: 2px dashed #fff; padding: 8px; background: rgba(9, 4, 24, .95); }
-.pic { aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid #1a2550; background: linear-gradient(160deg, #1a2a7a, #0a1030 70%); display: grid; place-items: center; }
+.pinfo .pname { margin: 0; }
+html.glitter .pinfo .pname { font-size: 13px; letter-spacing: -.4px; white-space: nowrap; }
+/* la photo prend toute la hauteur de l'encadré (quasi carrée) */
+.pcard { display: grid; grid-template-columns: 168px 1fr; gap: 10px; padding: 8px; }
+.pcard .pic { aspect-ratio: auto; min-height: 168px; height: 100%; }
+.pcard .pinfo { gap: 4px; }
+.pic { aspect-ratio: 1 / 1; overflow: hidden; border: 1px solid #1a2550; background: linear-gradient(160deg, #1a2a7a, #0a1030 70%); display: grid; place-items: center; }
 html.glitter .pic { border-color: #fff; background: radial-gradient(circle at 30% 20%, #ff4fd8 0, #3a1280 45%, #0a0418 80%); }
 .pic svg { width: 86%; height: auto; image-rendering: pixelated; }
 .pic img { width: 100%; height: 100%; object-fit: cover; }
