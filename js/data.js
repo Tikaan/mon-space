@@ -94,7 +94,7 @@ window.DATA = {
   "categories": [
     {
       "id": "analyse",
-      "nom": "Analyse"
+      "nom": "Analyse Méta-Iconiques"
     },
     {
       "id": "journal",
