@@ -6,7 +6,7 @@ window.DATA = {
     "supabaseUrl": "https://pmztawkfhespujhivnol.supabase.co",
     "supabaseKey": "sb_publishable_M4j4bq8sfPjkH-XHyN28gA_2M4S0D8Y",
     "pseudo": "luvubadis★",
-    "citation": "haters gonna hate",
+    "citation": "\"haters gonna hate\"",
     "age": "21yo",
     "ville": "dans les câbles",
     "pays": "",
