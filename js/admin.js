@@ -319,7 +319,7 @@
     const cn = id => (D.categories.find(c => c.id === id) || {}).nom || "—";
     return box(`Mes articles <span class="h2sub">${D.posts.length}</span>`, `
       <div class="actions" style="padding-top:12px"><button class="btn big" type="button" data-a="new">+ Écrire un nouvel article</button></div>
-      <ul class="plist">${list.map(({ p, i }) => `<li class="prow"><span class="d">${esc(SB.dateShort(p.date) + (SB.okTime(p.heure) ? " " + p.heure.replace(":", "h") : ""))}</span><span class="t">${esc(p.titre || "(sans titre)")}</span><span class="c">${esc(cn(p.cat))}</span>
+      <ul class="plist">${list.map(({ p, i }) => `<li class="prow"><span class="info"><span class="t">${esc(p.titre || "(sans titre)")}</span><span class="m"><span class="d">${esc(SB.dateShort(p.date) + (SB.okTime(p.heure) ? " à " + p.heure.replace(":", "h") : ""))}</span> · <span class="c">${esc(cn(p.cat))}</span></span></span>
         <span class="b"><button class="btn" type="button" data-a="edit" data-i="${i}">Modifier</button><button class="btn light" type="button" data-a="delpost" data-i="${i}">Supprimer</button></span></li>`).join("")}</ul>`);
   }
 
