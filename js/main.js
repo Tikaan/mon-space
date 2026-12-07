@@ -18,9 +18,26 @@
   const friendAv = f => f.photo ? { bg: "#0a0418", svg: `<img src="${esc(f.photo)}" alt="" loading="lazy">` } : sprite(f.seed);
   const avatarFor = name => {
     if (name === S.pseudo) return { bg: "#1a2a7a", svg: catSvg(name) };
-    const f = (S.amis || []).find(a => a.nom === name);
-    return f ? friendAv(f) : sprite(seedOf(name));
+    return (f => f ? friendAv(f) : sprite(seedOf(name)))(findFriend(name));
   };
+  // retrouve l'ami·e qui a signé un commentaire, même avec une majuscule,
+  // un symbole ou une lettre de différence (« kolt1Lasko0 » = « kolt1lask0 »)
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+  const oneEdit = (a, b) => {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, diff = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++diff > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return diff + (a.length - i) + (b.length - j) <= 1;
+  };
+  function findFriend(name) {
+    const amis = S.amis || [], n = norm(name);
+    return amis.find(a => a.nom === name) || (n && amis.find(a => norm(a.nom) === n))
+      || (n.length >= 5 && amis.find(a => norm(a.nom).length >= 5 && oneEdit(norm(a.nom), n))) || null;
+  }
   const profilePic = () => S.photo ? `<img src="${esc(S.photo)}" alt="photo de ${esc(S.pseudo)}">` : catSvg("avatar de " + S.pseudo);
 
   /* ---------- toast ---------- */
