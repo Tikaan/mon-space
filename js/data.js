@@ -10,7 +10,7 @@ window.DATA = {
     "age": "21yo",
     "ville": "dans les câbles",
     "pays": "",
-    "humeur": "gloomy :/",
+    "humeur": "studious ( ◡̀_◡́)ᕤ",
     "photo": "img/selena-gomez-mxay6mok.jpg",
     "depuis": "2026-09-01",
     "compteurDepart": 0,
