@@ -431,7 +431,7 @@
   function accountView() {
     return box("Publier", `
       <p class="intro">${auth ? `tes changements sont enregistrés dans <b>js/data.js</b> du dépôt <b>${esc(auth.owner)}/${esc(auth.repo)}</b>. GitHub Pages remet le site à jour tout seul (1 à 2 minutes).`
-        : "tu n'es pas connecté·e : tes modifications restent dans ce navigateur. télécharge data.js et remplace le fichier js/data.js du dépôt, ou connecte-toi pour publier directement."}</p>
+        : "tu n'es pas connecté : tes modifications restent dans ce navigateur. télécharge data.js et remplace le fichier js/data.js du dépôt, ou connecte-toi pour publier directement."}</p>
       <div class="actions" style="padding-top:12px">
         ${auth ? `<button class="btn big" type="button" data-a="publish"${dirty ? "" : " disabled"}>Publier sur le site</button><button class="btn light" type="button" data-a="reload">Recharger depuis GitHub</button>` : ""}
         <button class="btn light" type="button" data-a="download">Télécharger data.js</button>

@@ -186,9 +186,7 @@ html.glitter .pic { border-color: #fff; background: radial-gradient(circle at 30
 .quote { margin: 0; font-style: normal; }
 .loc { margin: 0; }
 .muted { color: var(--muted); }
-.mood { margin: 6px 0 2px; font-size: 14px; }
-.viewmy { margin: 0 0 12px; font-size: 14px; }
-.viewmy a { font-weight: bold; }
+.pinfo .mood { margin: 0; }
 
 
 /* tableau d'infos (comme "Senior Recital: General Info") */

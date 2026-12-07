@@ -78,7 +78,7 @@
   function shell() {
     const navs = [["index.html", "Accueil", "home"], ["blog.html", "Blog", "blog"],
       ...CATS.map(c => [`blog.html#cat-${c.id}`, c.nom]),
-      ["blog.html#archives", "Archives"], ["index.html#amis", "Amis"], ["index.html#livre-dor", "Livre d'or"]];
+      ["index.html#amis", "Amis"], ["index.html#livre-dor", "Livre d'or"]];
     const [a, b] = splitTitle(S.titreSite || "mon★space");
     document.getElementById("top").innerHTML = `
       <div class="top"><div class="top-in">
@@ -96,7 +96,7 @@
         ${decoRow(DECO.blinkies.slice(3), 4)}
       </div></nav>`;
     document.getElementById("foot").innerHTML = `
-      <p><a href="index.html">Accueil</a> | <a href="blog.html">Blog</a> | <a href="blog.html#archives">Archives</a></p>
+      <p><a href="index.html">Accueil</a> | <a href="blog.html">Blog</a></p>
       <p>© ${new Date().getFullYear()} ${esc(S.pseudo)} · fait à la main en Verdana, Arial &amp; Tahoma</p>
 `;
     document.getElementById("search").addEventListener("submit", e => {
@@ -179,13 +179,12 @@
           <h1 class="pname">${esc(S.pseudo)}</h1>
           <p class="quote">${esc(S.citation)}</p>
           <p class="loc">${esc(S.age)}<br>${esc(S.ville)}<br>${esc(S.pays)}</p>
+          <p class="loc mood"><b>Humeur :</b> ${esc(S.humeur)}</p>
           <p class="loc muted">Dernière connexion :<br>${esc(dateShort(today()))}</p>
         </div>
       </div>`, "profil")}
-      <p class="mood"><b>Humeur :</b> ${esc(S.humeur)}</p>
-      <p class="viewmy">Voir mon : <a href="blog.html">Blog</a> | <a href="blog.html#archives">Archives</a></p>
       ${box(hdeco("Infos du blog", DECO.titres.infos), `<table class="info"><tbody>
-        <tr><th>Auteur·e</th><td>${esc(S.pseudo)}</td></tr>
+        <tr><th>Auteur</th><td>${esc(S.pseudo)}</td></tr>
         ${S.depuis ? `<tr><th>Depuis</th><td>${esc(dateLong(S.depuis))}</td></tr>` : ""}
         <tr><th>Articles</th><td>${POSTS.length} article${POSTS.length > 1 ? "s" : ""}</td></tr>
         <tr><th>Visites</th><td><span class="counter" id="visits" aria-label="visites">${"------".split("").map(d => `<b>${d}</b>`).join("")}</span></td></tr>
@@ -238,15 +237,12 @@
   const monthLabel = k => { const [y, m] = parts(k); return `${MOIS[m - 1]} ${y}`; };
 
   function blogSide(active) {
-    const months = [...new Set(POSTS.map(p => monthKey(p.date)))];
     return `
       ${box("Profil", `<div class="pad mini"><div class="pic">${profilePic()}</div><div><b>${esc(S.pseudo)}</b>
         <span class="muted">${esc(S.humeur)}</span><br><a href="index.html">voir mon profil</a></div></div>`)}
       ${box("Catégories", `<ul class="side-list">
         <li><a href="blog.html"${active === "" ? ' class="on"' : ""}>Tous les articles</a><span>${POSTS.length}</span></li>
         ${CATS.map(c => `<li><a href="blog.html#cat-${esc(c.id)}"${active === "cat-" + c.id ? ' class="on"' : ""}>${esc(c.nom)}</a><span>${POSTS.filter(p => p.cat === c.id).length}</span></li>`).join("")}</ul>`)}
-      ${box("Archives", `<ul class="side-list">${months.map(k =>
-        `<li><a href="blog.html#m-${k}"${active === "m-" + k ? ' class="on"' : ""}>${monthLabel(k)}</a><span>${POSTS.filter(p => monthKey(p.date) === k).length}</span></li>`).join("")}</ul>`, "", "archives")}
       ${playerBox("")}
       ${stamps()}`;
   }
@@ -278,7 +274,7 @@
       label = (label ? label + " · " : "") + `Recherche : « ${state.q} »`;
     }
     app.innerHTML = `
-      <aside class="col-l">${blogSide(h === "archives" ? "" : h)}</aside>
+      <aside class="col-l">${blogSide(h)}</aside>
       <main class="col-r">
         <div class="bloghead"><h1>Blog de ${esc(S.pseudo)}</h1>
           ${label ? `<span class="filter">${esc(label)} · <a href="blog.html" id="clear">tout afficher</a></span>` : `<span class="muted">${POSTS.length} articles</span>`}</div>
@@ -303,8 +299,7 @@
     })).catch(() => {});
     document.getElementById("playbtn").addEventListener("click", toggleMusic);
     syncPlayer();
-    if (h === "archives") document.getElementById("archives").scrollIntoView();
-    else window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }
 
   /* ---------- ARTICLE ---------- */
