@@ -147,13 +147,15 @@ window.SB = (() => {
       return r.status === 204 ? null : r.json();
     }
     const day = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-    const map = rows => (rows || []).map(r => ({ id: r.id, page: r.page, auteur: r.auteur, texte: r.texte, date: day(r.created_at), ts: r.created_at }));
-    const SEL = "select=id,created_at,page,auteur,texte";
+    const map = rows => (rows || []).map(r => ({ id: r.id, page: r.page, auteur: r.auteur, texte: r.texte, parent: r.parent || null, proprio: !!r.proprio, date: day(r.created_at), ts: r.created_at }));
+    const SEL = "select=id,created_at,page,auteur,texte,parent,proprio";
     return {
       list: async page => map(await req(`comments?${SEL}&page=eq.${encodeURIComponent(page)}&order=created_at.asc`)),
       all: async () => map(await req(`comments?${SEL}&order=created_at.desc&limit=1000`)),
       counts: async () => (await req("comments?select=page&limit=5000")).reduce((o, r) => (o[r.page] = (o[r.page] || 0) + 1, o), {}),
-      add: async (page, auteur, texte) => map(await req("comments", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ page, auteur, texte }) }))[0],
+      add: async (page, auteur, texte, parent = null) => map(await req("comments", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(parent ? { page, auteur, texte, parent } : { page, auteur, texte }) }))[0],
+      // message du propriétaire (depuis l'admin), protégé par le mot de passe de modération : renvoie l'id, ou null si mauvais mot de passe
+      ownerAdd: async (page, auteur, texte, parent, pass) => Number(await req("rpc/repondre_proprio", { method: "POST", body: JSON.stringify({ p_page: page, p_auteur: auteur, p_texte: texte, p_parent: parent || "", p_pass: pass }) })) || null,
       del: (id, pass) => req("rpc/supprimer_commentaire", { method: "POST", body: JSON.stringify({ p_id: id, p_pass: pass }) }),
       setPass: pass => req("rpc/definir_moderation", { method: "POST", body: JSON.stringify({ p_pass: pass }) }),
       // compteurs partagés (voir supabase-compteurs.sql) : { visites: 12, "kudos-mon-article": 3, … }

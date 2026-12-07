@@ -16,12 +16,14 @@
   /* ---------- avatars ---------- */
   // un·e ami·e : sa photo si on en a mis une dans l'admin, sinon son avatar pixel
   const friendAv = f => f.photo ? { bg: "#0a0418", svg: `<img src="${esc(f.photo)}" alt="" loading="lazy">` } : sprite(f.seed);
-  const avatarFor = name => {
-    // c'est moi (même écrit sans l'étoile ou avec une majuscule) : ma photo de profil
-    if (name === S.pseudo || (norm(name) && norm(name) === norm(S.pseudo)))
-      return S.photo ? { bg: "#0a0418", svg: `<img src="${esc(S.photo)}" alt="" loading="lazy">` } : { bg: "#1a2a7a", svg: catSvg(name) };
+  // ma photo de profil seulement si le message vient vraiment de moi (posté depuis l'admin) :
+  // quelqu'un qui écrit juste mon pseudo n'a pas ma photo
+  const avatarFor = (name, mine = false) => {
+    if (mine) return S.photo ? { bg: "#0a0418", svg: `<img src="${esc(S.photo)}" alt="" loading="lazy">` } : { bg: "#1a2a7a", svg: catSvg(name) };
     return (f => f ? friendAv(f) : sprite(seedOf(name)))(findFriend(name));
   };
+  // mon pseudo est réservé : personne d'autre ne peut l'utiliser (vérifié aussi par Supabase)
+  const reserved = name => { const n = norm(name), me = norm(S.pseudo); return !!me && n.includes(me); };
   // retrouve l'ami·e qui a signé un commentaire, même avec une majuscule,
   // un symbole ou une lettre de différence (« kolt1Lasko0 » = « kolt1lask0 »)
   const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
@@ -121,47 +123,74 @@
     const loc = localComs(key);
     if (!loc.length) return;
     const rest = [];
-    for (const c of loc) { try { await CLOUD.add(page, String(c.auteur).slice(0, 30), String(c.texte).slice(0, 600)); } catch (e) { rest.push(c); } }
+    for (const c of loc) { try { await CLOUD.add(page, String(c.auteur).slice(0, 30), String(c.texte).slice(0, 600), /^[cs][0-9]+$/.test(c.parent || "") ? c.parent : null); } catch (e) { rest.push(c); } }
     store.set(key, rest);
   }
   function mountComments({ list, count, page, base, form, key, newestFirst, suffix = "" }) {
     const L = document.getElementById(list), C = document.getElementById(count), F = document.getElementById(form);
-    const nameIn = document.getElementById(form + "-n"), textIn = document.getElementById(form + "-t");
-    let remote = [], failed = false;
+    let remote = [], failed = false, replyTo = null;   // replyTo : clé du fil auquel on est en train de répondre
+    // chaque commentaire a une clé : "s0" (écrit dans data.js), "c12" (en ligne), "l3" (gardé sur l'appareil)
+    const all = () => [
+      ...base.map((c, i) => ({ ...c, k: "s" + i })),
+      ...remote.map(c => ({ ...c, k: "c" + c.id })),
+      ...(CLOUD ? [] : localComs(key).map((c, i) => ({ ...c, k: "l" + i })))
+    ].sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.ts || "").localeCompare(String(b.ts || "")));
     const draw = () => {
-      const all = [...base, ...remote, ...(CLOUD ? [] : localComs(key))]
-        .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.ts || "").localeCompare(String(b.ts || "")));
-      if (newestFirst) all.reverse();
-      L.innerHTML = comList(all) + (failed ? `<p class="empty">⚠ les commentaires n'ont pas pu être chargés, recharge la page.</p>` : "");
-      C.textContent = `(${all.length}${suffix})`;
+      const items = all(), keys = new Set(items.map(c => c.k));
+      // un seul niveau de réponses : une réponse dont le parent a disparu s'affiche comme un commentaire normal
+      const tops = items.filter(c => !c.parent || !keys.has(c.parent));
+      if (newestFirst) tops.reverse();
+      const kids = k => items.filter(c => c.parent === k && keys.has(k));
+      L.innerHTML = (tops.length ? tops.map(c => `<div class="thread">${comItem(c)}
+        <div class="replies">${kids(c.k).map(r => comItem(r, true)).join("")}${replyTo === c.k ? replyForm(c.k) : ""}</div></div>`).join("")
+        : `<p class="empty">pas encore de commentaire… sois le·la premier·e ✧</p>`)
+        + (failed ? `<p class="empty">⚠ les commentaires n'ont pas pu être chargés, recharge la page.</p>` : "");
+      C.textContent = `(${items.length}${suffix})`;
+      const rf = L.querySelector(".rform");
+      if (rf) rf.addEventListener("submit", ev => { ev.preventDefault(); send(rf, rf.dataset.parent); });
     };
+    async function send(f, parent) {
+      const nIn = f.querySelector("input"), tIn = f.querySelector("textarea");
+      const n = nIn.value.trim().slice(0, 30) || "anonyme", t = tIn.value.trim().slice(0, 600);   // pas de pseudo = anonyme
+      if (!t) return;
+      if (reserved(n)) { toast("ce pseudo est réservé à l'auteur du blog ✧ choisis-en un autre"); nIn.focus(); return; }
+      const done = msg => { tIn.value = ""; if (parent) replyTo = null; draw(); toast(msg); };
+      if (!CLOUD) { const l = localComs(key); l.push({ auteur: n, date: today(), texte: t, parent }); store.set(key, l); done(parent ? "réponse postée ♥" : "commentaire posté ♥"); return; }
+      const btn = f.querySelector("button[type=submit]"), label = btn.textContent;
+      btn.disabled = true; btn.textContent = "envoi…";
+      try { remote.push(await CLOUD.add(page, n, t, parent)); done(parent ? "réponse postée ♥" : "commentaire posté ♥ tout le monde peut le voir"); return; }
+      catch (err) { toast(/réserv/.test(err.msg || "") ? "ce pseudo est réservé à l'auteur du blog ✧ choisis-en un autre" : "⚠ le message n'a pas pu être envoyé, réessaie"); }
+      btn.disabled = false; btn.textContent = label;
+    }
     draw();
     if (CLOUD) (async () => { try { await migrateLocal(page, key); remote = await CLOUD.list(page); failed = false; } catch (e) { failed = true; } draw(); })();
-    nameIn.value = store.get("sb-pseudo", "");
-    F.addEventListener("submit", async e => {
-      e.preventDefault();
-      const n = nameIn.value.trim().slice(0, 30), t = textIn.value.trim().slice(0, 600);
-      if (!n || !t) return;
-      store.set("sb-pseudo", n);
-      if (!CLOUD) { const l = localComs(key); l.push({ auteur: n, date: today(), texte: t }); store.set(key, l); textIn.value = ""; draw(); toast("commentaire posté ♥"); return; }
-      const btn = F.querySelector("button");
-      btn.disabled = true; btn.textContent = "envoi…";
-      try { remote.push(await CLOUD.add(page, n, t)); textIn.value = ""; draw(); toast("commentaire posté ♥ tout le monde peut le voir"); }
-      catch (err) { toast("⚠ le commentaire n'a pas pu être envoyé, réessaie"); }
-      btn.disabled = false; btn.textContent = "Poster le commentaire";
+    F.addEventListener("submit", e => { e.preventDefault(); send(F, null); });
+    L.addEventListener("click", e => {
+      const b = e.target.closest("[data-reply], [data-cancel]");
+      if (!b) return;
+      if (b.dataset.cancel !== undefined) { replyTo = null; draw(); return; }
+      const top = b.closest(".thread").querySelector(".comment").dataset.k;   // on répond toujours dans le fil du commentaire principal
+      replyTo = top; draw();
+      const rf = L.querySelector(".rform"), ta = rf.querySelector("textarea");
+      if (b.dataset.reply !== top) ta.value = "@" + b.dataset.who + " ";
+      ta.focus();
     });
   }
-  function comList(list) {
-    if (!list.length) return `<p class="empty">pas encore de commentaire… sois le·la premier·e ✧</p>`;
-    return list.map(c => {
-      const a = avatarFor(c.auteur);
-      return `<div class="comment"><div class="av" style="background:${a.bg}">${a.svg}</div><div>
-        <div class="meta"><b>${esc(c.auteur)}</b> · <span class="muted">${esc(dateShort(c.date))}</span></div>
-        <p>${esc(c.texte)}</p></div></div>`;
-    }).join("");
+  function comItem(c, isReply = false) {
+    // c'est moi seulement si le message a été posté depuis l'admin (ou écrit dans data.js, qui passe aussi par l'admin)
+    const mine = c.proprio || (c.k[0] === "s" && c.auteur === S.pseudo);
+    const a = avatarFor(c.auteur, mine);
+    return `<div class="comment${isReply ? " reply" : ""}" data-k="${esc(c.k)}"><div class="av" style="background:${a.bg}">${a.svg}</div><div>
+        <div class="meta"><b>${esc(c.auteur)}</b>${mine ? ` <span class="me">★ auteur</span>` : ""} ·<span class="muted">${esc(dateShort(c.date))}</span></div>
+        <p>${esc(c.texte)}</p>
+        <button class="replybtn" type="button" data-reply="${esc(c.k)}" data-who="${esc(c.auteur)}">» répondre</button></div></div>`;
   }
+  const replyForm = parent => `<form class="cform rform" data-parent="${esc(parent)}">
+      <input maxlength="30" autocomplete="off" placeholder="ton pseudo (vide = anonyme)" aria-label="Ton pseudo, facultatif">
+      <textarea maxlength="600" required placeholder="ta réponse…" aria-label="Ta réponse"></textarea>
+      <span class="rbtns"><button class="btn" type="submit">Répondre</button><button class="btn light" type="button" data-cancel>annuler</button></span></form>`;
   const comForm = id => `<form class="cform" id="${id}">
-      <label for="${id}-n">Ton pseudo</label><input id="${id}-n" maxlength="30" required autocomplete="nickname">
+      <label for="${id}-n">Ton pseudo <span class="muted">(facultatif)</span></label><input id="${id}-n" maxlength="30" autocomplete="off" placeholder="vide = anonyme">
       <label for="${id}-t">Ton message</label><textarea id="${id}-t" maxlength="600" required></textarea>
       <button class="btn" type="submit">Poster le commentaire</button>
       <small class="muted">${CLOUD ? "ton message sera visible par tout le monde ✧" : "pour l'instant, ton message reste enregistré sur ton appareil uniquement."}</small></form>`;

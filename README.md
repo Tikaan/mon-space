@@ -73,3 +73,5 @@ Les commentaires des articles et le livre d'or sont stockés sur Supabase (proje
 - `supabase.sql` crée la table et les règles de sécurité : tout le monde peut lire et écrire, personne ne peut modifier ou supprimer.
 - L'adresse du projet et la clé publique sont dans `js/data.js` (`site.supabaseUrl`, `site.supabaseKey`). Elles sont faites pour être publiques.
 - Modération : admin → onglet « Commentaires ». Choisis une fois un mot de passe de modération (8 caractères minimum), puis supprime les messages indésirables.
+- Réponses : un bouton « » répondre » sous chaque message (livre d'or et articles), un seul niveau de réponses. Nécessite `supabase-reponses.sql` (à exécuter une fois). Supprimer un message supprime aussi ses réponses.
+- Pseudo : facultatif (vide = « anonyme »). Le pseudo du blog est réservé (bloqué aussi par Supabase, voir `supabase-proprio.sql`) : pour répondre avec ton pseudo et ta photo, passe par admin → Commentaires → « Répondre » (mot de passe de modération). Quelqu'un qui tape ton pseudo n'a jamais ta photo.

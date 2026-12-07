@@ -11,7 +11,7 @@
 
   let D = null, sha = null, auth = null, dirty = false, tab = "profil", edit = -1;
   let status = "", lastCommit = "", draftFound = null, localData = null, armed = null, saveT;
-  let modPass = "", coms = null, comsErr = "";     // modération des commentaires partagés
+  let modPass = "", coms = null, comsErr = "", replyId = null;     // modération des commentaires partagés
   const autoSlug = new Set();          // articles créés ici : l'adresse suit le titre
   const blobs = {};                    // images envoyées -> aperçu local immédiat
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -387,8 +387,8 @@
         ${F("Clé publique (publishable ou anon)", "site.supabaseKey", { wide: true })}</div>`);
     if (!C) return cfg;
     return cfg + box("Modération", `
-      <p class="intro">le <b>mot de passe de modération</b> sert à supprimer des commentaires. la toute première fois, choisis-en un (8 caractères minimum)
-        et clique « Le choisir ». ensuite, tape-le ici chaque fois que tu veux supprimer quelque chose.</p>
+      <p class="intro">le <b>mot de passe de modération</b> sert à supprimer des commentaires et à y répondre avec ton pseudo et ta photo (personne d'autre ne peut utiliser ton pseudo). la toute première fois, choisis-en un (8 caractères minimum)
+        et clique « Le choisir ». ensuite, tape-le ici chaque fois que tu veux supprimer ou répondre.</p>
       <div class="actions" style="padding-top:10px">
         <input id="modpass" type="password" autocomplete="off" placeholder="mot de passe de modération" style="max-width:300px" value="${esc(modPass)}" aria-label="Mot de passe de modération">
         <button class="btn light" type="button" data-a="setmod">Le choisir (1re fois)</button>
@@ -401,9 +401,21 @@
     if (!coms) return `<p class="note">clique sur « Afficher les commentaires » pour les voir.</p>`;
     if (!coms.length) return `<p class="note">aucun commentaire pour l'instant.</p>`;
     const label = pg => pg === "livre-dor" ? "Livre d'or" : ((D.posts.find(p => p.slug === pg) || {}).titre || pg);
-    return `<ul class="plist">${coms.map(c => `<li class="prow"><span class="d">${esc(SB.dateShort(c.date))}</span>
-      <span><b>${esc(c.auteur)}</b> : ${esc(c.texte)}</span><span class="c">${esc(label(c.page))}</span>
-      <span class="b"><button class="btn light" type="button" data-a="delcom" data-id="${c.id}">Supprimer</button></span></li>`).join("")}</ul>`;
+    // à qui répond ce message ? "c12" = un commentaire en ligne, "s0" = un commentaire écrit dans data.js
+    const parentOf = c => {
+      if (!c.parent) return "";
+      const n = +c.parent.slice(1);
+      const p = c.parent[0] === "c" ? coms.find(x => x.id === n)
+        : (c.page === "livre-dor" ? D.site.livreDor || [] : (D.posts.find(x => x.slug === c.page) || {}).commentaires || [])[n];
+      return ` · <span class="rto">» réponse à ${p ? `<b>${esc(p.auteur)}</b>` : "un message supprimé"}</span>`;
+    };
+    return `<ul class="plist">${coms.map(c => `<li class="prow"><span class="info">
+      <span><b>${esc(c.auteur)}</b>${c.proprio ? ` <span class="me">★ toi</span>` : ""} : ${esc(c.texte)}</span>
+      <span class="m"><span class="d">${esc(SB.dateShort(c.date))}</span> · <span class="c">${esc(label(c.page))}</span>${parentOf(c)}</span></span>
+      <span class="b"><button class="btn" type="button" data-a="replycom" data-id="${c.id}">Répondre</button><button class="btn light" type="button" data-a="delcom" data-id="${c.id}">Supprimer</button></span>
+      ${replyId === c.id ? `<div class="areply">
+        <textarea id="areply-t" maxlength="600" placeholder="ta réponse à ${esc(c.auteur)}… (elle sera signée ${esc(D.site.pseudo)} avec ta photo)" aria-label="Ta réponse"></textarea>
+        <span class="b"><button class="btn" type="button" data-a="sendreply" data-id="${c.id}">Envoyer la réponse</button><button class="btn light" type="button" data-a="cancelreply">annuler</button></span></div>` : ""}</li>`).join("")}</ul>`;
   }
   const drawComs = () => { const el = $("#comlist"); if (el) el.innerHTML = comsHtml(); };
   async function comsAction(a, t) {
@@ -415,11 +427,25 @@
         if (modPass.length < 8) { toast("choisis au moins 8 caractères"); return; }
         toast(await C.setPass(modPass) ? "mot de passe de modération enregistré ✧ garde-le bien" : "un mot de passe de modération existe déjà");
       }
+      if (a === "replycom") { replyId = +t.dataset.id; drawComs(); const ta = $("#areply-t"); if (ta) ta.focus(); return; }
+      if (a === "cancelreply") { replyId = null; drawComs(); return; }
+      if (a === "sendreply") {
+        const c = coms.find(x => x.id === +t.dataset.id), ta = $("#areply-t"), txt = ta ? ta.value.trim().slice(0, 600) : "";
+        if (!c || !txt) { toast("écris d'abord ta réponse"); return; }
+        if (!modPass) { toast("tape d'abord le mot de passe de modération"); return; }
+        // un seul niveau de réponses : répondre à une réponse = répondre dans le même fil
+        const parent = c.parent || "c" + c.id, pre = c.parent ? "@" + c.auteur + " " : "";
+        t.disabled = true;
+        const id = await C.ownerAdd(c.page, D.site.pseudo, (pre + txt).slice(0, 600), parent, modPass);
+        t.disabled = false;
+        if (!id) { toast("⚠ mot de passe de modération incorrect"); return; }
+        replyId = null; coms = await C.all(); drawComs(); toast("réponse publiée avec ton pseudo et ta photo ♥");
+      }
       if (a === "delcom") {
         t.dataset.orig = t.textContent;
         if (!confirmClick(t, "com" + t.dataset.id, "Vraiment ?")) return;
         if (!modPass) { toast("tape d'abord le mot de passe de modération"); return; }
-        if (await C.del(+t.dataset.id, modPass)) { coms = coms.filter(c => c.id !== +t.dataset.id); drawComs(); toast("commentaire supprimé"); }
+        if (await C.del(+t.dataset.id, modPass)) { coms = coms.filter(c => c.id !== +t.dataset.id && c.parent !== "c" + t.dataset.id); drawComs(); toast("commentaire supprimé (avec ses réponses)"); }
         else toast("⚠ mot de passe de modération incorrect");
       }
     } catch (e) {
@@ -567,7 +593,7 @@
     if (a === "logout") { clearAuth(); auth = null; D = null; sha = null; dirty = false; status = ""; render(); toast("déconnecté"); }
     if (a === "login") { if (dirty && !confirmClick(t, "login", "Modifs non publiées : continuer ?")) return; D = null; render(); }
     if (a === "offline") { auth = null; D = normalize(clone(localData)); sha = null; dirty = false; checkDraft(); render(); }
-    if (a === "loadcoms" || a === "setmod" || a === "delcom") { comsAction(a, t); return; }
+    if (["loadcoms", "setmod", "delcom", "replycom", "cancelreply", "sendreply"].includes(a)) { comsAction(a, t); return; }
     if (a === "photo") pickImage(600, path => { D.site.photo = path; markDirty(); render(); });
     if (a === "nophoto") { D.site.photo = ""; markDirty(); render(); }
     if (a === "mp3") pickAudio((path, base) => {

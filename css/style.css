@@ -271,6 +271,20 @@ html.glitter .comment { border-bottom: 1px dashed rgba(255, 255, 255, .2); }
 }
 .cform textarea { min-height: 80px; resize: vertical; }
 .cform .btn { justify-self: start; height: 32px; }
+/* réponses aux commentaires */
+.replies { margin-left: 46px; border-left: 2px dashed var(--box-line); }
+html.glitter .replies { border-left-color: rgba(255, 79, 216, .55); }
+.replies:empty { display: none; }
+.comment.reply { grid-template-columns: 42px minmax(0, 1fr); padding: 7px 10px; }
+.comment.reply p { font-size: 13.5px; }
+.replybtn { margin-top: 4px; padding: 0; border: 0; background: none; color: var(--accent); font: bold 12px var(--font); }
+.replybtn:hover { text-decoration: underline; }
+.comment .meta .me { color: #fff200; font-weight: bold; font-size: 11px; }
+.rform { padding: 8px 10px; }
+.rform textarea { min-height: 60px; }
+.rbtns { display: flex; gap: 6px; }
+.btn.light { background: transparent; color: inherit; }
+html.glitter .btn.light { background: transparent; color: #ff4fd8; border-color: #ff4fd8; }
 
 /* ---------- blog ---------- */
 .bloghead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; margin: 0 0 12px; }
