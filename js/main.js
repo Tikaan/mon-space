@@ -1,7 +1,7 @@
 /* Moteur du blog : construit l'en-tête, les pages et les petits gadgets.
    Le contenu vient de js/data.js, que l'on modifie depuis admin.html. */
 {
-  const { esc, dateLong, dateShort, today, fold, md, plain, catSvg, sprite, seedOf, MOIS } = window.SB;
+  const { esc, dateLong, dateShort, today, timeTxt, byNewest, fold, md, plain, catSvg, sprite, seedOf, MOIS } = window.SB;
   const PAGE = document.body.dataset.page;
   const app = document.getElementById("app");
   let S, CATS, POSTS;
@@ -275,7 +275,7 @@
           ${label ? `<span class="filter">${esc(label)} · <a href="blog.html" id="clear">tout afficher</a></span>` : `<span class="muted">${POSTS.length} articles</span>`}</div>
         ${list.length ? list.map(p => `
           <article class="box entry">
-            <p class="date">${esc(dateLong(p.date))}</p>
+            <p class="date">${esc(dateLong(p.date) + timeTxt(p.heure))}</p>
             <div class="body">
               <h2><a href="article.html#${esc(p.slug)}">${esc(p.titre)}</a></h2>
               <p class="emeta">${p.humeur ? `<span><b>Humeur :</b> ${esc(p.humeur)}</span>` : ""}${catName(p.cat) ? `<span><b>Catégorie :</b> <a href="blog.html#cat-${esc(p.cat)}">${esc(catName(p.cat))}</a></span>` : ""}${p.musique ? `<span>♫ ${esc(p.musique)}</span>` : ""}</p>
@@ -316,7 +316,7 @@
       <main class="col-r">
         <p class="viewmy"><a href="blog.html">« Retour au blog de ${esc(S.pseudo)}</a></p>
         <article class="box entry article">
-          <p class="date">${esc(dateLong(p.date))}</p>
+          <p class="date">${esc(dateLong(p.date) + timeTxt(p.heure))}</p>
           <div class="body">
             <h1>${esc(p.titre)}</h1>
             <p class="emeta">${p.humeur ? `<span><b>Humeur actuelle :</b> ${esc(p.humeur)}</span>` : ""}${catName(p.cat) ? `<span><b>Catégorie :</b> <a href="blog.html#cat-${esc(p.cat)}">${esc(catName(p.cat))}</a></span>` : ""}${p.musique ? `<span><b>Musique du moment :</b> ♫ ${esc(p.musique)}</span>` : ""}</p>
@@ -434,7 +434,7 @@
     S = D.site || {}; S.chanson = S.chanson || { titre: "", artiste: "" };
     CATS = D.categories || [];
     CLOUD = window.SB.cloud(S);
-    POSTS = [...(D.posts || [])].filter(p => p && p.slug).sort((a, b) => String(b.date).localeCompare(a.date));
+    POSTS = byNewest((D.posts || []).filter(p => p && p.slug)).map(x => x.p);
     if (PAGE === "home") document.title = `${S.titreSite || "mon★space"} · ${S.pseudo}`;
     // une visite = une session de navigation (pas chaque page vue), comptée sur Supabase
     let newVisit = false;

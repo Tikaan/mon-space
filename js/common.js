@@ -12,6 +12,15 @@ window.SB = (() => {
   const dateLong = iso => { if (!okDate(iso)) return ""; const [y, m, d] = parts(iso); return `${JOURS[new Date(y, m - 1, d).getDay()]} ${d} ${MOIS[m - 1]} ${y}`; };
   const dateShort = iso => { if (!okDate(iso)) return ""; const [y, m, d] = parts(iso); return `${d} ${MOIS_C[m - 1]} ${y}`; };
   const today = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+  // heure de publication d'un article : "HH:MM"
+  const okTime = h => /^([01]\d|2[0-3]):[0-5]\d$/.test(h || "");
+  const nowTime = () => { const t = new Date(); return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`; };
+  const timeTxt = h => okTime(h) ? ` à ${h.replace(":", "h")}` : "";          // " à 22h26"
+  // articles du plus récent au plus ancien : date, puis heure ; à égalité, le dernier ajouté passe devant
+  const byNewest = posts => (posts || []).map((p, i) => ({ p, i }))
+    .sort((a, b) => String(b.p.date).localeCompare(String(a.p.date))
+      || (okTime(b.p.heure) ? b.p.heure : "").localeCompare(okTime(a.p.heure) ? a.p.heure : "")
+      || b.i - a.i);
   const fold = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const slugify = s => fold(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "article";
 
@@ -153,7 +162,7 @@ window.SB = (() => {
     };
   }
 
-  return { cloud, esc, POLICES, TAILLES, okColor, MOIS, dateLong, dateShort, today, okDate, fold, slugify, md, plain, catSvg, sprite, seedOf, serialize, parse, loadData };
+  return { cloud, esc, POLICES, TAILLES, okColor, MOIS, dateLong, dateShort, today, okDate, okTime, nowTime, timeTxt, byNewest, fold, slugify, md, plain, catSvg, sprite, seedOf, serialize, parse, loadData };
 })();
 
 /* ---------- ciel étoilé (fond du layout glitter) ----------

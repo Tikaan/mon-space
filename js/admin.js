@@ -315,11 +315,11 @@
   }
 
   function postList() {
-    const list = D.posts.map((p, i) => ({ p, i })).sort((a, b) => String(b.p.date).localeCompare(a.p.date));
+    const list = SB.byNewest(D.posts);
     const cn = id => (D.categories.find(c => c.id === id) || {}).nom || "—";
     return box(`Mes articles <span class="h2sub">${D.posts.length}</span>`, `
       <div class="actions" style="padding-top:12px"><button class="btn big" type="button" data-a="new">+ Écrire un nouvel article</button></div>
-      <ul class="plist">${list.map(({ p, i }) => `<li class="prow"><span class="d">${esc(SB.dateShort(p.date))}</span><span class="t">${esc(p.titre || "(sans titre)")}</span><span class="c">${esc(cn(p.cat))}</span>
+      <ul class="plist">${list.map(({ p, i }) => `<li class="prow"><span class="d">${esc(SB.dateShort(p.date) + (SB.okTime(p.heure) ? " " + p.heure.replace(":", "h") : ""))}</span><span class="t">${esc(p.titre || "(sans titre)")}</span><span class="c">${esc(cn(p.cat))}</span>
         <span class="b"><button class="btn" type="button" data-a="edit" data-i="${i}">Modifier</button><button class="btn light" type="button" data-a="delpost" data-i="${i}">Supprimer</button></span></li>`).join("")}</ul>`);
   }
 
@@ -330,6 +330,7 @@
         ${F("Titre", b + ".titre", { wide: true })}
         ${F("Adresse (slug)", b + ".slug", { help: "minuscules, chiffres et tirets : c'est la fin de l'adresse de l'article (article.html#…)" })}
         ${F("Date", b + ".date", { type: "date" })}
+        ${F("Heure", b + ".heure", { type: "time", help: "sert à classer les articles postés le même jour" })}
         ${F("Catégorie", b + ".cat", { type: "select", options: [["", "(aucune)"], ...catOpts()] })}
         ${F("Humeur", b + ".humeur")}
         ${F("Musique du moment", b + ".musique", { wide: true })}
@@ -579,7 +580,7 @@
     });
     if (a === "nomp3") { delete D.site.chanson.fichier; markDirty(); render(); }
     if (a === "new") {
-      const p = { slug: "", titre: "nouvel article", date: SB.today(), cat: (D.categories[0] || {}).id || "", humeur: "", musique: "", resume: "", contenu: "", commentaires: [] };
+      const p = { slug: "", titre: "nouvel article", date: SB.today(), heure: SB.nowTime(), cat: (D.categories[0] || {}).id || "", humeur: "", musique: "", resume: "", contenu: "", commentaires: [] };
       p.slug = uniqueSlug("nouvel-article", p);
       D.posts.push(p); autoSlug.add(p); edit = D.posts.length - 1; markDirty(); render();
       const f = $(`#f-posts-${edit}-titre`); if (f) { f.focus(); f.select(); }
