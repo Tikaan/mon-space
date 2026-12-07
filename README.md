@@ -60,7 +60,8 @@ Sans token, personne ne peut modifier le blog : la page `admin.html` est visible
 
 - Les commentaires et messages du livre d'or écrits par les **visiteurs** restent enregistrés sur leur appareil
   (il n'y a pas de serveur). Ceux que tu ajoutes dans l'admin sont visibles par tout le monde.
-- Le compteur de visites et les kudos sont décoratifs.
+- Le compteur de visites et les kudos sont de vrais chiffres partagés, stockés sur Supabase
+  (lancer `supabase-compteurs.sql` une fois dans le SQL Editor). Une visite = une session de navigation.
 
 ## Tester sur son ordi
 

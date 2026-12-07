@@ -146,7 +146,10 @@ window.SB = (() => {
       counts: async () => (await req("comments?select=page&limit=5000")).reduce((o, r) => (o[r.page] = (o[r.page] || 0) + 1, o), {}),
       add: async (page, auteur, texte) => map(await req("comments", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ page, auteur, texte }) }))[0],
       del: (id, pass) => req("rpc/supprimer_commentaire", { method: "POST", body: JSON.stringify({ p_id: id, p_pass: pass }) }),
-      setPass: pass => req("rpc/definir_moderation", { method: "POST", body: JSON.stringify({ p_pass: pass }) })
+      setPass: pass => req("rpc/definir_moderation", { method: "POST", body: JSON.stringify({ p_pass: pass }) }),
+      // compteurs partagés (voir supabase-compteurs.sql) : { visites: 12, "kudos-mon-article": 3, … }
+      counters: async () => (await req("compteurs?select=cle,n&limit=5000")).reduce((o, r) => (o[r.cle] = Number(r.n) || 0, o), {}),
+      bump: async (cle, delta) => Number(await req("rpc/compter", { method: "POST", body: JSON.stringify({ p_cle: cle, p_delta: delta }) })) || 0
     };
   }
 
@@ -154,24 +157,27 @@ window.SB = (() => {
 })();
 
 /* ---------- ciel étoilé (fond du layout glitter) ----------
-   un <canvas> fixe derrière la page, volontairement « mauvaise qualité » :
-   dessiné en petit, compressé en JPEG très bas de gamme puis agrandi (flou + artefacts),
-   comme une vieille image de fond trouvée sur internet. le noir du JPEG disparaît
-   grâce à mix-blend-mode: screen (voir style.css).
-   animation façon GIF en 2 images : les étoiles tournent de 45° d'une image à l'autre.
+   tout le fond est pré-dessiné une fois dans 2 <canvas> fixes et superposés :
+   dégradé + bande diagonale + étoiles, dessinés en petit, compressés en JPEG très bas
+   de gamme puis agrandis (flou + artefacts, comme une vieille image trouvée sur internet),
+   avec une trame d'écran par-dessus.
+   animation façon GIF en 2 images (les étoiles tournent de 45°) : on montre l'un ou
+   l'autre canvas, sans rien redessiner, donc le défilement reste fluide.
    tout reste immobile si l'appareil demande moins d'animations, et rien ne tourne quand l'onglet est caché. */
 (() => {
   const start = () => {
     const SCALE = 2, QUALITY = .22, SPEED = 500;   // réduction, qualité JPEG (0 à 1), durée d'une image (ms)
-    const cv = document.createElement("canvas");
-    cv.className = "starfield"; cv.setAttribute("aria-hidden", "true");
-    document.body.prepend(cv);
-    const ctx = cv.getContext("2d");
+    const box = document.createElement("div");
+    box.className = "starfield"; box.setAttribute("aria-hidden", "true");
+    const cvs = [document.createElement("canvas"), document.createElement("canvas")];
+    cvs[1].className = "off";
+    box.append(...cvs);
+    document.body.prepend(box);
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const DUST = ["#ffffff", "#ffffff", "#ffd9f6", "#d4fbff", "#fff6b8", "#e3d4ff"];
     const NEON = ["#ff4fd8", "#7ff6ff", "#fff200", "#7cff6b", "#b98cff", "#ffffff"];
     const R = Math.random, pick = a => a[Math.floor(R() * a.length)], rr = (a, b) => a + R() * (b - a);
-    let frames = [], f = 0, timer = 0, gen = 0;
+    let f = 0, timer = 0, gen = 0;
 
     function star5(c, x, y, s, rot) {
       c.beginPath();
@@ -189,19 +195,40 @@ window.SB = (() => {
       c.stroke();
       c.fillStyle = "#fff"; c.beginPath(); c.arc(x, y, L > 4 ? 1.3 : .8, 0, Math.PI * 2); c.fill();
     }
+    // le ciel derrière les étoiles : dégradé vertical par paliers + bande diagonale (118°)
+    function sky(c, w, h) {
+      const v = c.createLinearGradient(0, 0, 0, h);
+      [["#1d0a46", 0, .25], ["#14063a", .25, .5], ["#0c0424", .5, .75], ["#07020f", .75, 1]].forEach(([col, a, b]) => { v.addColorStop(a, col); v.addColorStop(b, col); });
+      c.fillStyle = v; c.fillRect(0, 0, w, h);
+      const ang = 118 * Math.PI / 180, dx = Math.sin(ang), dy = -Math.cos(ang);
+      const len = Math.abs(w * dx) + Math.abs(h * dy), cx = w / 2, cy = h / 2;
+      const g = c.createLinearGradient(cx - dx * len / 2, cy - dy * len / 2, cx + dx * len / 2, cy + dy * len / 2);
+      [["rgba(0,0,0,0)", 0, .34], ["rgba(190,150,255,.12)", .34, .42], ["rgba(255,140,235,.17)", .42, .5], ["rgba(120,230,255,.1)", .5, .58], ["rgba(0,0,0,0)", .58, 1]]
+        .forEach(([col, a, b]) => { g.addColorStop(a, col); g.addColorStop(b, col); });
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+    }
+    // trame d'écran : une ligne sombre sur 3, horizontale et verticale
+    let tile = null;
+    function grid(c, W, H) {
+      if (!tile) {
+        tile = document.createElement("canvas"); tile.width = tile.height = 3;
+        const t = tile.getContext("2d");
+        t.fillStyle = "rgba(0,0,0,.35)"; t.fillRect(0, 0, 3, 1);
+        t.fillStyle = "rgba(0,0,0,.25)"; t.fillRect(0, 1, 1, 2);
+      }
+      c.fillStyle = c.createPattern(tile, "repeat"); c.fillRect(0, 0, W, H);
+    }
 
     function build() {
       const my = ++gen;
       const W = innerWidth, H = innerHeight, w = Math.ceil(W / SCALE), h = Math.ceil(H / SCALE), area = w * h;
-      cv.width = W; cv.height = H;
       const dust = Array.from({ length: Math.round(area / 110) }, () => ({ x: rr(0, w), y: rr(0, h), r: rr(.4, 1.1), c: pick(DUST), a: rr(.35, 1) }));
       const sparks = Array.from({ length: Math.round(area / 1400) + 18 }, () => ({ x: rr(0, w), y: rr(0, h), L: rr(2.5, 6), c: pick(NEON) }));
       const stars = Array.from({ length: Math.round(area / 6500) + 10 }, () => ({ x: rr(0, w), y: rr(0, h), s: rr(4, 10), c: pick(NEON), fill: R() < .45, rot: R() * Math.PI * 2 }));
-      frames = [];
       [0, 1].forEach(k => {
         const off = document.createElement("canvas"); off.width = w; off.height = h;
         const c = off.getContext("2d");
-        c.fillStyle = "#000"; c.fillRect(0, 0, w, h);
+        sky(c, w, h);
         for (const d of dust) { c.globalAlpha = d.a; c.fillStyle = d.c; c.beginPath(); c.arc(d.x, d.y, d.r, 0, Math.PI * 2); c.fill(); }
         c.globalAlpha = 1;
         for (const s of sparks) spark(c, s.x, s.y, s.L, s.c, k * Math.PI / 4);
@@ -212,16 +239,18 @@ window.SB = (() => {
           else { c.strokeStyle = s.c; c.stroke(); }
         }
         const img = new Image();
-        img.onload = () => { if (my === gen) { frames[k] = img; if (k === f) show(); } };
+        img.onload = () => {
+          if (my !== gen) return;
+          const cv = cvs[k]; cv.width = W; cv.height = H;
+          const ctx = cv.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(img, 0, 0, W, H);
+          grid(ctx, W, H);
+        };
         img.src = off.toDataURL("image/jpeg", QUALITY);
       });
     }
-    function show() {
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      if (!frames[f]) return;
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(frames[f], 0, 0, cv.width, cv.height);
-    }
+    const show = () => { cvs[1].classList.toggle("off", f === 0); };
     const run = () => {
       clearInterval(timer); timer = 0;
       if (calm.matches) { f = 0; show(); return; }
@@ -241,4 +270,3 @@ window.SB = (() => {
   };
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
 })();
-

@@ -17,7 +17,9 @@
   // un·e ami·e : sa photo si on en a mis une dans l'admin, sinon son avatar pixel
   const friendAv = f => f.photo ? { bg: "#0a0418", svg: `<img src="${esc(f.photo)}" alt="" loading="lazy">` } : sprite(f.seed);
   const avatarFor = name => {
-    if (name === S.pseudo) return { bg: "#1a2a7a", svg: catSvg(name) };
+    // c'est moi (même écrit sans l'étoile ou avec une majuscule) : ma photo de profil
+    if (name === S.pseudo || (norm(name) && norm(name) === norm(S.pseudo)))
+      return S.photo ? { bg: "#0a0418", svg: `<img src="${esc(S.photo)}" alt="" loading="lazy">` } : { bg: "#1a2a7a", svg: catSvg(name) };
     return (f => f ? friendAv(f) : sprite(seedOf(name)))(findFriend(name));
   };
   // retrouve l'ami·e qui a signé un commentaire, même avec une majuscule,
@@ -164,15 +166,12 @@
   const stamps = () => `<div class="stamps" aria-hidden="true">${DECO.stamps.map(s => `<img src="${esc(s)}" alt="" width="99" height="56">`).join("")}</div>`;
 
   function profileColumn() {
-    const visits = store.get("sb-visits", 0);
-    const count = String((Number(S.compteurDepart) || 0) + visits).padStart(6, "0");
     return `
       <h1 class="pname">${esc(S.pseudo)}</h1>
       <div class="pcard">
         <div class="pic">${profilePic()}</div>
         <div class="pinfo">
           <p class="quote">${esc(S.citation)}</p>
-          <p class="online"><i></i> EN LIGNE !</p>
           <p class="loc">${esc(S.age)}<br>${esc(S.ville)}<br>${esc(S.pays)}</p>
           <p class="loc muted">Dernière connexion :<br>${esc(dateShort(today()))}</p>
         </div>
@@ -183,7 +182,7 @@
         <tr><th>Auteur·e</th><td>${esc(S.pseudo)}</td></tr>
         ${S.depuis ? `<tr><th>Depuis</th><td>${esc(dateLong(S.depuis))}</td></tr>` : ""}
         <tr><th>Articles</th><td>${POSTS.length} article${POSTS.length > 1 ? "s" : ""}</td></tr>
-        <tr><th>Visites</th><td><span class="counter" aria-label="${Number(count)} visites">${[...count].map(d => `<b>${d}</b>`).join("")}</span></td></tr>
+        <tr><th>Visites</th><td><span class="counter" id="visits" aria-label="visites">${"------".split("").map(d => `<b>${d}</b>`).join("")}</span></td></tr>
       </tbody></table>`)}
       ${(S.interets || []).length ? box(`Intérêts de ${esc(S.pseudo)}`, `<table class="info"><tbody>${S.interets.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`) : ""}
       ${playerBox(S.chanson.fichier ? "" : " · chiptune maison")}
@@ -243,7 +242,21 @@
       ${stamps()}`;
   }
 
-  function kudosCount(slug) { return 4 + [...slug].reduce((n, c) => n + c.charCodeAt(0), 0) % 23 + (store.get("sb-kudos-" + slug, false) ? 1 : 0); }
+  /* ---------- compteurs réels (visites, kudos) partagés sur Supabase ---------- */
+  let COUNTS = null;
+  const counts = (fresh) => (!fresh && COUNTS) || (COUNTS = CLOUD ? CLOUD.counters().catch(() => null) : Promise.resolve(null));
+  const kudosText = n => n === 1 ? "1 personne a aimé" : `${n} personnes ont aimé`;
+  function setVisits(n) {
+    const el = document.getElementById("visits"); if (!el) return;
+    const s = String((Number(S.compteurDepart) || 0) + n).padStart(6, "0");
+    el.setAttribute("aria-label", `${Number(s)} visites`);
+    el.innerHTML = [...s].map(d => `<b>${d}</b>`).join("");
+  }
+  function fillKudos() {
+    counts().then(c => document.querySelectorAll("[data-kudos]").forEach(el => {
+      el.textContent = c ? `♥ ${c["kudos-" + el.dataset.kudos] || 0} kudos` : "♥ kudos";
+    }));
+  }
 
   function renderBlog() {
     const h = decodeURIComponent(location.hash.slice(1));
@@ -267,13 +280,14 @@
               <h2><a href="article.html#${esc(p.slug)}">${esc(p.titre)}</a></h2>
               <p class="emeta">${p.humeur ? `<span><b>Humeur :</b> ${esc(p.humeur)}</span>` : ""}${catName(p.cat) ? `<span><b>Catégorie :</b> <a href="blog.html#cat-${esc(p.cat)}">${esc(catName(p.cat))}</a></span>` : ""}${p.musique ? `<span>♫ ${esc(p.musique)}</span>` : ""}</p>
               <p class="sum">${esc(p.resume)}</p>
-              <div class="efoot"><a href="article.html#${esc(p.slug)}">» Lire la suite</a><a href="article.html#${esc(p.slug)}" class="ccnt" data-slug="${esc(p.slug)}">${comCount(p)} commentaire(s)</a><span>♥ ${kudosCount(p.slug)} kudos</span></div>
+              <div class="efoot"><a href="article.html#${esc(p.slug)}">» Lire la suite</a><a href="article.html#${esc(p.slug)}" class="ccnt" data-slug="${esc(p.slug)}">${comCount(p)} commentaire(s)</a><span data-kudos="${esc(p.slug)}">♥ kudos</span></div>
             </div>
           </article>`).join("") : `<section class="box"><p class="empty">aucun article ne correspond… essaie un autre mot ✧</p></section>`}
       </main>`;
     const c = document.getElementById("clear");
     if (c) c.addEventListener("click", () => { state.q = ""; document.getElementById("q").value = ""; if (!location.hash) renderBlog(); });
     document.getElementById("q").value = state.q;
+    fillKudos();
     if (CLOUD) CLOUD.counts().then(n => document.querySelectorAll(".ccnt").forEach(a => {
       const p = POSTS.find(x => x.slug === a.dataset.slug);
       if (p) a.textContent = `${comCount(p) + (n[p.slug] || 0)} commentaire(s)`;
@@ -308,7 +322,7 @@
             <p class="emeta">${p.humeur ? `<span><b>Humeur actuelle :</b> ${esc(p.humeur)}</span>` : ""}${catName(p.cat) ? `<span><b>Catégorie :</b> <a href="blog.html#cat-${esc(p.cat)}">${esc(catName(p.cat))}</a></span>` : ""}${p.musique ? `<span><b>Musique du moment :</b> ♫ ${esc(p.musique)}</span>` : ""}</p>
             <div class="prose">${md(p.contenu)}</div>
             <div class="kudos"><button type="button" class="btn${liked ? " on" : ""}" id="kudos" aria-pressed="${liked}">♥ Kudos</button>
-              <span id="kcount">${kudosCount(p.slug)} personnes ont aimé</span></div>
+              <span id="kcount"></span></div>
           </div>
           <div class="pn">${newer ? `<a href="article.html#${esc(newer.slug)}">« ${esc(newer.titre)}</a>` : "<span></span>"}${older ? `<a href="article.html#${esc(older.slug)}">${esc(older.titre)} »</a>` : ""}</div>
         </article>
@@ -316,13 +330,21 @@
           <div id="clist"></div>${comForm("cform")}</section>
       </main>`;
     mountComments({ list: "clist", count: "ccount", page: p.slug, base: p.commentaires || [], form: "cform", key: "sb-com-" + p.slug });
-    document.getElementById("kudos").addEventListener("click", e => {
+    const kKey = "kudos-" + p.slug, kc = document.getElementById("kcount"), kb = document.getElementById("kudos");
+    counts().then(c => { if (c) kc.textContent = kudosText(c[kKey] || 0); });
+    kb.addEventListener("click", async () => {
+      if (!CLOUD) { toast("les kudos ne sont pas disponibles pour l'instant"); return; }
       const v = !store.get("sb-kudos-" + p.slug, false);
-      store.set("sb-kudos-" + p.slug, v);
-      e.currentTarget.classList.toggle("on", v);
-      e.currentTarget.setAttribute("aria-pressed", v);
-      document.getElementById("kcount").textContent = `${kudosCount(p.slug)} personnes ont aimé`;
-      if (v) toast("kudos envoyé ♥");
+      kb.disabled = true;
+      try {
+        const n = await CLOUD.bump(kKey, v ? 1 : -1);
+        store.set("sb-kudos-" + p.slug, v);
+        kb.classList.toggle("on", v); kb.setAttribute("aria-pressed", v);
+        kc.textContent = kudosText(n);
+        COUNTS = null;
+        if (v) toast("kudos envoyé ♥");
+      } catch (err) { toast("⚠ le kudos n'a pas pu être envoyé, réessaie"); }
+      kb.disabled = false;
     });
     document.getElementById("playbtn").addEventListener("click", toggleMusic);
     syncPlayer();
@@ -414,9 +436,14 @@
     CLOUD = window.SB.cloud(S);
     POSTS = [...(D.posts || [])].filter(p => p && p.slug).sort((a, b) => String(b.date).localeCompare(a.date));
     if (PAGE === "home") document.title = `${S.titreSite || "mon★space"} · ${S.pseudo}`;
-    try { if (!sessionStorage.getItem("sb-seen")) { sessionStorage.setItem("sb-seen", "1"); store.set("sb-visits", store.get("sb-visits", 0) + 1); } } catch (e) {}
+    // une visite = une session de navigation (pas chaque page vue), comptée sur Supabase
+    let newVisit = false;
+    try { if (!sessionStorage.getItem("sb-seen")) { sessionStorage.setItem("sb-seen", "1"); newVisit = true; } } catch (e) {}
+    const visits = CLOUD && newVisit
+      ? CLOUD.bump("visites", 1).catch(() => counts().then(c => c && c.visites))
+      : counts().then(c => c && c.visites);
     shell();
-    if (PAGE === "home") renderHome();
+    if (PAGE === "home") { renderHome(); visits.then(n => n != null && setVisits(n)); }
     if (PAGE === "blog") { renderBlog(); addEventListener("hashchange", renderBlog); }
     if (PAGE === "article") { renderArticle(); addEventListener("hashchange", renderArticle); }
   }

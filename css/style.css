@@ -90,27 +90,14 @@ button, input, textarea { font: inherit; }
 :focus-visible { outline: 2px solid var(--link-hover); outline-offset: 2px; }
 img { max-width: 100%; display: block; }
 
-/* ---------- fond glitter : ciel de nuit néon ----------
-   nébuleuses en CSS ici ; les étoiles (scintillement, étoiles néon qui tournent,
-   étoiles filantes) sont dessinées dans un <canvas> par js/common.js. */
-html.glitter body {
-  background:
-    linear-gradient(118deg, transparent 0 34%, rgba(190, 150, 255, .12) 34% 42%, rgba(255, 140, 235, .17) 42% 50%, rgba(120, 230, 255, .1) 50% 58%, transparent 58%),
-    linear-gradient(180deg, #1d0a46 0 25%, #14063a 25% 50%, #0c0424 50% 75%, #07020f 75%);
-  background-color: #0a0418;
-  background-attachment: fixed;
-}
-/* trame d'écran (grille de points façon vieux moniteur) par-dessus le fond */
-html.glitter body::before {
-  content: "";
-  position: fixed; inset: 0;
-  pointer-events: none;
-  z-index: -2;
-  background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, .35) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 3px);
-}
-.starfield { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; mix-blend-mode: screen; }
+/* ---------- fond glitter : ciel de nuit ----------
+   tout le fond (dégradé, bande diagonale, étoiles, trame d'écran) est pré-dessiné
+   dans 2 <canvas> superposés par js/common.js ; on n'affiche que l'un ou l'autre.
+   rien n'est recalculé au défilement (important pour la fluidité sous Firefox). */
+html.glitter body { background: #0a0418; }
+.starfield { position: fixed; inset: 0; z-index: -1; pointer-events: none; contain: strict; }
+.starfield canvas { position: absolute; inset: 0; width: 100%; height: 100%; will-change: opacity; }
+.starfield canvas.off { opacity: 0; }
 
 /* ---------- barre du haut ---------- */
 .top { background: var(--top); color: var(--top-ink); border-bottom: 1px solid #0b1650; }
@@ -188,9 +175,6 @@ html.glitter .pic { border-color: #fff; background: radial-gradient(circle at 30
 .pic img { width: 100%; height: 100%; object-fit: cover; }
 .pinfo { font-size: 13px; display: flex; flex-direction: column; gap: 8px; }
 .quote { margin: 0; font-style: normal; }
-.online { margin: 0; color: var(--online); font: bold 11px var(--font); display: flex; align-items: center; gap: 5px; text-shadow: var(--glow); }
-.online i { width: 9px; height: 9px; border-radius: 50%; background: var(--online); animation: pulse 1.2s steps(2) infinite; }
-@keyframes pulse { 50% { opacity: .2; } }
 .loc { margin: 0; }
 .muted { color: var(--muted); }
 .mood { margin: 6px 0 2px; font-size: 14px; }
