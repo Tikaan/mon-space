@@ -289,7 +289,6 @@
         ${F("Citation sous la photo", "site.citation", { wide: true })}
         ${F("Âge", "site.age")}${F("Ville", "site.ville")}${F("Pays", "site.pays")}
         ${F("Blog créé le", "site.depuis", { type: "date" })}
-        ${F("Adresse affichée", "site.url", { help: "juste du texte, ex : monspace.blog/moi" })}
         ${F("À propos de moi", "site.apropos", { type: "textarea", rows: 5, wide: true })}
         ${F("Qui j'aimerais rencontrer", "site.rencontrer", { type: "textarea", rows: 3, wide: true })}
       </div>`);
@@ -309,8 +308,7 @@
     if (tab === "apparence") return box("Apparence", `<div class="form">
         ${F("Nom du site (logo)", "site.titreSite", { help: "le texte jusqu'à l'étoile ★ s'affiche en gras" })}
         ${F("Le compteur de visites commence à", "site.compteurDepart", { type: "number", num: true })}
-      </div>`) + musicBox() + box("Blinkies", `<p class="intro">trois ou quatre mots max, elles font 150 × 20 pixels.</p>` +
-      listEd("site.blinkies", [{ key: null, label: "Texte de la blinkie" }], () => "nouvelle blinkie", "+ Ajouter une blinkie"));
+      </div>`) + musicBox();
     if (tab === "compte") return accountView();
     if (tab === "coms") return comsView();
     return "";

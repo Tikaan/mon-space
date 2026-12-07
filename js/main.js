@@ -50,6 +50,22 @@
     toastT = setTimeout(() => toastEl.classList.remove("show"), 2600);
   }
 
+  /* ---------- décoration du menu : stickers + blinkies ----------
+     mets le chemin d'une image (ex : "img/deco/sticker1.gif") à la place de "" ;
+     un emplacement vide affiche un cadre pointillé (placeholder). */
+  const D_ = "img/deco/";
+  const DECO = {
+    // 1 et 2 à gauche, 3 et 4 à droite
+    stickers: [D_ + "sticker-licorne.png", D_ + "stamp-monika.png", D_ + "sticker-ourson.png", D_ + "stamp-miku.gif"],
+    // 3 au-dessus du menu, 3 en dessous
+    blinkies: [D_ + "blinkie-mcr.gif", D_ + "blinkie-online-friends.gif", D_ + "blinkie-run-away.gif",
+      D_ + "blinkie-woh-my-g.gif", D_ + "blinkie-h8rz.gif", D_ + "blinkie-addicted-pc.gif"],
+    // stamps sous la musique, dans la colonne de gauche
+    stamps: [D_ + "stamp-etoiles.gif", D_ + "stamp-smiley.gif"]
+  };
+  const decoImg = (src, label) => src ? `<img src="${esc(src)}" alt="">` : `<span class="ph-deco">${label}</span>`;
+  const decoRow = (list, from) => `<div class="blinkrow" aria-hidden="true">${list.map((s, i) => `<span class="bk">${decoImg(s, "blinkie " + (from + i))}</span>`).join("")}</div>`;
+
   /* ---------- en-tête, menu, pied de page ---------- */
   function shell() {
     const navs = [["index.html", "Accueil", "home"], ["blog.html", "Blog", "blog"],
@@ -66,16 +82,15 @@
         <div class="top-links"><a href="#" data-toast="besoin d'aide ? laisse un mot dans le livre d'or ♥">Aide</a> | <a href="#" data-toast="on ne se déconnecte jamais de mon★space ✧">Déconnexion</a></div>
       </div></div>
       <nav class="nav" aria-label="Menu principal"><div class="nav-in">
-        ${navs.map(([h, t, p]) => `<a href="${h}"${p === PAGE ? ' class="on" aria-current="page"' : ""}>${esc(t)}</a>`).join("")}
+        <div class="stickers" aria-hidden="true">${DECO.stickers.map((s, i) => `<span class="stk s${i + 1}">${decoImg(s, "sticker " + (i + 1))}</span>`).join("")}</div>
+        ${decoRow(DECO.blinkies.slice(0, 3), 1)}
+        <div class="nav-links">${navs.map(([h, t, p]) => `<a href="${h}"${p === PAGE ? ' class="on" aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</div>
+        ${decoRow(DECO.blinkies.slice(3), 4)}
       </div></nav>`;
     document.getElementById("foot").innerHTML = `
       <p><a href="index.html">Accueil</a> | <a href="blog.html">Blog</a> | <a href="blog.html#archives">Archives</a></p>
       <p>© ${new Date().getFullYear()} ${esc(S.pseudo)} · fait à la main en Verdana, Arial &amp; Tahoma</p>
-      <div class="badges" aria-hidden="true">
-        <span class="badge88 b2">best viewed<br>1024×768</span>
-        <span class="badge88 b0">made with<br>♥ &amp; css</span>
-        <span class="badge88 b1">verdana<br>forever</span>
-      </div>`;
+`;
     document.getElementById("search").addEventListener("submit", e => {
       e.preventDefault();
       const q = document.getElementById("q").value.trim();
@@ -146,17 +161,11 @@
         <button class="play" type="button" id="playbtn" aria-label="Lancer la musique">▶</button>
         <div class="track"><b>${esc(S.chanson.titre)}</b><span>${esc(S.chanson.artiste)}${sub}</span>
         <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></div>`);
-  const blinkies = n => `<div class="blinkies" aria-label="blinkies">${(S.blinkies || []).slice(0, n).map((b, i) => `<span class="blinkie b${i % 6}">${esc(b)}</span>`).join("")}</div>`;
+  const stamps = () => `<div class="stamps" aria-hidden="true">${DECO.stamps.map(s => `<img src="${esc(s)}" alt="" width="99" height="56">`).join("")}</div>`;
 
   function profileColumn() {
     const visits = store.get("sb-visits", 0);
     const count = String((Number(S.compteurDepart) || 0) + visits).padStart(6, "0");
-    const fav = store.get("sb-fav", false);
-    const acts = [
-      ["friend", "Ajouter aux amis", "+", "#2fa52f"], ["fav", fav ? "Retirer des favoris" : "Ajouter aux favoris", "★", "#e6a100"],
-      ["msg", "Envoyer un message", "✉", "#3a6fd8"], ["share", "Transférer à un ami", "➜", "#00a0c8"],
-      ["im", "Message instantané", "☺", "#9d5cff"], ["block", "Bloquer", "⊘", "#d83a3a"]
-    ];
     return `
       <h1 class="pname">${esc(S.pseudo)}</h1>
       <div class="pcard">
@@ -170,9 +179,6 @@
       </div>
       <p class="mood"><b>Humeur :</b> ${esc(S.humeur)}</p>
       <p class="viewmy">Voir mon : <a href="blog.html">Blog</a> | <a href="blog.html#archives">Archives</a></p>
-      ${box(`Contacter ${esc(S.pseudo)}`, `<div class="pad contact">${acts.map(([k, t, i, c]) =>
-        `<button type="button" data-act="${k}"><span class="ico" style="background:${c}">${i}</span>${t}</button>`).join("")}</div>`)}
-      ${S.url ? box("Adresse de mon space", `<div class="pad urlbox"><b>${esc(S.url)}</b></div>`) : ""}
       ${box("Infos du blog", `<table class="info"><tbody>
         <tr><th>Auteur·e</th><td>${esc(S.pseudo)}</td></tr>
         ${S.depuis ? `<tr><th>Depuis</th><td>${esc(dateLong(S.depuis))}</td></tr>` : ""}
@@ -181,7 +187,7 @@
       </tbody></table>`)}
       ${(S.interets || []).length ? box(`Intérêts de ${esc(S.pseudo)}`, `<table class="info"><tbody>${S.interets.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`) : ""}
       ${playerBox(S.chanson.fichier ? "" : " · chiptune maison")}
-      ${blinkies(12)}`;
+      ${stamps()}`;
   }
 
   /* ---------- ACCUEIL ---------- */
@@ -198,7 +204,7 @@
         ${box(`Derniers articles de ${esc(S.pseudo)} <a href="blog.html">[S'abonner à ce blog]</a>`, `<div class="pad latest">
           ${latest.length ? latest.map(p => `<p><span class="t">${esc(p.titre)}</span> (<a href="article.html#${esc(p.slug)}">lire la suite</a>)</p>`).join("") : `<p class="muted">pas encore d'article.</p>`}
           <a class="all" href="blog.html">[Voir tous les articles]</a></div>`)}
-        ${box(`Blurbs de ${esc(S.pseudo)}`, `<div class="pad blurb">
+        ${box(`À propos de ${esc(S.pseudo)}`, `<div class="pad blurb">
           <h4>À propos de moi :</h4><p>${esc(S.apropos)}</p>
           <h4>Qui j'aimerais rencontrer :</h4><p>${esc(S.rencontrer)}</p></div>`)}
         ${box(`Friend Space de ${esc(S.pseudo)}`, `<div class="pad">
@@ -214,26 +220,6 @@
   }
 
   function bindProfile() {
-    document.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
-      const k = b.dataset.act;
-      if (k === "friend") toast(`demande d'ami envoyée à ${S.pseudo} ♥`);
-      if (k === "fav") {
-        const v = !store.get("sb-fav", false); store.set("sb-fav", v);
-        b.lastChild.textContent = v ? "Retirer des favoris" : "Ajouter aux favoris";
-        toast(v ? "ajouté aux favoris ★" : "retiré des favoris");
-      }
-      if (k === "msg") {
-        const f = document.getElementById("gbform-n");
-        if (f) { f.scrollIntoView({ block: "center" }); f.focus(); }
-      }
-      if (k === "share") {
-        const url = location.href.split("#")[0];
-        Promise.resolve().then(() => navigator.clipboard.writeText(url))
-          .then(() => toast("lien copié, envoie-le à tes ami·es ✧"), () => toast("adresse : " + url));
-      }
-      if (k === "im") toast(`${S.pseudo} est occupé·e à refaire son layout…`);
-      if (k === "block") toast("impossible de bloquer quelqu'un d'aussi cool ✧");
-    }));
     document.getElementById("playbtn").addEventListener("click", toggleMusic);
   }
 
@@ -254,7 +240,7 @@
       ${box("Archives", `<ul class="side-list">${months.map(k =>
         `<li><a href="blog.html#m-${k}"${active === "m-" + k ? ' class="on"' : ""}>${monthLabel(k)}</a><span>${POSTS.filter(p => monthKey(p.date) === k).length}</span></li>`).join("")}</ul>`, "", "archives")}
       ${playerBox("")}
-      ${blinkies(4)}`;
+      ${stamps()}`;
   }
 
   function kudosCount(slug) { return 4 + [...slug].reduce((n, c) => n + c.charCodeAt(0), 0) % 23 + (store.get("sb-kudos-" + slug, false) ? 1 : 0); }
