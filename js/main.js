@@ -99,7 +99,7 @@
       </div></nav>`;
     document.getElementById("foot").innerHTML = `
       <p><a href="index.html">Accueil</a> | <a href="blog.html">Blog</a></p>
-      <p>© ${new Date().getFullYear()} ${esc(S.pseudo)} · fait à la main en Verdana, Arial &amp; Tahoma</p>
+      <p>© ${new Date().getFullYear()} ${esc(S.pseudo)} · fait avec amour en Verdana, Arial &amp; Tahoma</p>
 `;
     document.getElementById("search").addEventListener("submit", e => {
       e.preventDefault();
@@ -295,18 +295,18 @@
   function renderBlog() {
     const h = decodeURIComponent(location.hash.slice(1));
     let list = POSTS, label = "";
-    if (h.startsWith("cat-") && catName(h.slice(4))) { list = list.filter(p => p.cat === h.slice(4)); label = `Catégorie : ${catName(h.slice(4))}`; }
-    if (h.startsWith("m-")) { list = list.filter(p => monthKey(p.date) === h.slice(2)); label = `Archives : ${monthLabel(h.slice(2))}`; }
+    const cat = h.startsWith("cat-") && catName(h.slice(4));
+    if (cat) list = list.filter(p => p.cat === h.slice(4));   // filtre par catégorie, sans bandeau
     if (state.q) {
       const q = fold(state.q);
       list = list.filter(p => fold(p.titre + " " + p.resume + " " + plain(p.contenu)).includes(q));
-      label = (label ? label + " · " : "") + `Recherche : « ${state.q} »`;
+      label = `Recherche : « ${state.q} »`;
     }
     app.innerHTML = `
       <aside class="col-l">${blogSide(h)}</aside>
       <main class="col-r">
         <div class="bloghead"><h1>Blog de ${esc(S.pseudo)}</h1>
-          ${label ? `<span class="filter">${esc(label)} · <a href="blog.html" id="clear">tout afficher</a></span>` : `<span class="muted">${POSTS.length} articles</span>`}</div>
+          ${label ? `<span class="filter">${esc(label)} · <a href="blog.html" id="clear">tout afficher</a></span>` : cat ? "" : `<span class="muted">${POSTS.length} articles</span>`}</div>
         ${list.length ? list.map(p => `
           <article class="box entry">
             <p class="date">${esc(dateLong(p.date) + timeTxt(p.heure))}</p>
