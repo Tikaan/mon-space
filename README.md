@@ -20,6 +20,7 @@ Le blog s'héberge gratuitement sur **GitHub Pages**, et on le modifie depuis la
 | `js/common.js` | outils partagés (Markdown, dates, avatars pixel) |
 | `css/style.css`, `css/admin.css` | les styles |
 | `img/` | les images envoyées depuis l'admin |
+| `video/` | les vidéos envoyées depuis l'admin (25 Mo max) |
 
 ## Mettre le blog en ligne (une seule fois)
 
@@ -42,7 +43,7 @@ Le blog s'héberge gratuitement sur **GitHub Pages**, et on le modifie depuis la
    en 1 à 2 minutes. Les images sont envoyées dans `img/` au moment où tu les choisis.
 
 Les articles s'écrivent en **Markdown** (boutons de mise en forme et aperçu dans l'éditeur) :
-`**gras**`, `*italique*`, `## intertitre`, `- liste`, `> citation`, `[lien](https://…)`, `![image](img/photo.jpg)`.
+`**gras**`, `*italique*`, `## intertitre`, `- liste`, `> citation`, `[lien](https://…)`, `![image](img/photo.jpg)`, `![vidéo](video/clip.mp4)` ou `![vidéo](https://youtu.be/…)` (boutons Vidéo… et YouTube… de l'éditeur).
 
 La 2e barre de l'éditeur change la **police**, la **taille** et la **couleur** du texte sélectionné. Elle écrit des balises
 `{police=comic}…{/police}`, `{taille=grand}…{/taille}` et `{couleur=#ff4fd8}…{/couleur}`, que l'on peut aussi taper à la main

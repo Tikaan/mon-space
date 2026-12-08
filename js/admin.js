@@ -172,6 +172,28 @@
     };
     inp.click();
   }
+  /* ---------- vidéos (mp4 / webm / mov) ---------- */
+  const VIDEO_MAX = 25 * 1024 * 1024;
+  function pickVideo(done) {
+    if (!auth) { toast("connecte-toi à GitHub pour envoyer une vidéo (ou mets-la dans le dossier video/ du dépôt)"); return; }
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = ".mp4,.webm,.mov,.m4v,video/mp4,video/webm,video/quicktime";
+    inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      const ext = (f.name.match(/\.(mp4|webm|mov|m4v)$/i) || [])[1];
+      if (!ext) { toast("⚠ choisis une vidéo .mp4 (ou .webm / .mov)"); return; }
+      if (f.size > VIDEO_MAX) { toast(`⚠ vidéo trop lourde (${(f.size / 1048576).toFixed(1)} Mo) : 25 Mo maximum. pour une vidéo plus longue, mets-la sur YouTube et utilise le bouton YouTube…`); return; }
+      try {
+        toast("envoi de la vidéo… (ça peut prendre un moment)");
+        const name = `video/${SB.slugify(f.name.replace(/\.[^.]+$/, "")).slice(0, 30)}-${Date.now().toString(36)}.${ext.toLowerCase()}`;
+        await putFile(name, b64FromBytes(new Uint8Array(await f.arrayBuffer())), `vidéo : ${name}`);
+        blobs[name] = URL.createObjectURL(f);
+        done(name);
+        toast("vidéo envoyée ✧ pense à publier");
+      } catch (e) { toast("⚠ " + errMsg(e)); }
+    };
+    inp.click();
+  }
   /* ---------- musique (mp3) ---------- */
   const AUDIO_MAX = 15 * 1024 * 1024;
   function pickAudio(done) {
@@ -205,7 +227,7 @@
         <div class="actions" style="padding:6px 0 0"><button class="btn" type="button" data-a="mp3">${f ? "Changer de musique" : "Envoyer un mp3"}</button>${f ? `<button class="btn light" type="button" data-a="nomp3">Retirer (revenir au chiptune)</button>` : ""}</div></div>`);
   }
 
-  const fixImgs = root => root.querySelectorAll("img").forEach(im => { const s = im.getAttribute("src"); if (blobs[s]) im.src = blobs[s]; });
+  const fixImgs = root => root.querySelectorAll("img, video").forEach(im => { const s = im.getAttribute("src"); if (blobs[s]) im.src = blobs[s]; });
 
   /* ---------- petits composants ---------- */
   const box = (title, inner, id = "") => `<section class="box"${id ? ` id="${id}"` : ""}><h2>${title}</h2>${inner}</section>`;
@@ -341,6 +363,7 @@
         <button type="button" data-md="h">Titre</button><button type="button" data-md="ul">• Liste</button><button type="button" data-md="ol">1. Liste</button>
         <button type="button" data-md="quote">« Citation »</button><button type="button" data-md="link">Lien</button><button type="button" data-md="code">Code</button>
         <button type="button" data-md="hr">Séparateur</button><button type="button" data-md="img">Image…</button>
+        <button type="button" data-md="video" title="envoyer une vidéo (25 Mo max)">Vidéo…</button><button type="button" data-md="yt" title="intégrer une vidéo YouTube">YouTube…</button>
       </div>
       <div class="mdbar stybar" role="toolbar" aria-label="Style du texte">
         <select data-sty="police" aria-label="Police d'écriture"><option value="">Police…</option>
@@ -360,6 +383,8 @@
         <code>## Titre</code><span>un intertitre</span><code>- élément</code><span>liste à puces</span>
         <code>1. élément</code><span>liste numérotée</span><code>&gt; phrase</code><span>citation</span>
         <code>[texte](https://…)</code><span>lien</span><code>![description](img/photo.jpg)</code><span>image</span>
+        <code>![description](video/clip.mp4)</code><span>vidéo envoyée (mp4, webm, mov)</span>
+        <code>![description](https://youtu.be/…)</code><span>vidéo YouTube (lien youtube.com ou youtu.be)</span>
         <code>\`code\`</code><span>code dans le texte</span><code>---</code><span>ligne de séparation</span>
         <code>{police=comic}texte{/police}</code><span>police : ${Object.keys(SB.POLICES).join(", ")}</span>
         <code>{taille=grand}texte{/taille}</code><span>taille : ${Object.keys(SB.TAILLES).join(", ")}</span>
@@ -648,6 +673,13 @@
     const prefix = p => { const s = ta.selectionStart, ls = ta.value.lastIndexOf("\n", s - 1) + 1; ta.setRangeText(p, ls, ls, "end"); };
     const insert = txt => ta.setRangeText(txt, ta.selectionStart, ta.selectionEnd, "end");
     if (k === "img") { pickImage(1200, path => { ta.focus(); insert(`\n![description de l'image](${path})\n`); ta.dispatchEvent(new Event("input", { bubbles: true })); }); return; }
+    if (k === "video") { pickVideo(path => { ta.focus(); insert(`\n![description de la vidéo](${path})\n`); ta.dispatchEvent(new Event("input", { bubbles: true })); }); return; }
+    if (k === "yt") {
+      const u = (prompt("colle le lien de la vidéo YouTube :") || "").trim(); if (!u) return;
+      const id = SB.ytId(u);
+      if (!id) { toast("⚠ ce n'est pas un lien YouTube (youtube.com/watch?v=… ou youtu.be/…)"); return; }
+      ta.focus(); insert(`\n![vidéo YouTube](https://youtu.be/${id})\n`); ta.dispatchEvent(new Event("input", { bubbles: true })); return;
+    }
     ({ bold: () => wrap("**", "**", "texte en gras"), italic: () => wrap("*", "*", "texte en italique"), h: () => prefix("## "), ul: () => prefix("- "), ol: () => prefix("1. "),
       quote: () => prefix("> "), link: () => wrap("[", "](https://)", "texte du lien"), code: () => wrap("`", "`", "code"), hr: () => insert("\n\n---\n\n") })[k]();
     ta.focus();

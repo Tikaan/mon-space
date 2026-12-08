@@ -316,6 +316,8 @@ html.glitter .entry h2 a { color: #fff200; }
 html.glitter .article h1 { text-shadow: 1px 1px 0 #ff4fd8; }
 .prose { font-size: 16.5px; line-height: 1.75; max-width: 66ch; }
 .prose img { max-width: 100%; height: auto; margin: 6px 0; border: 2px solid var(--box-line); }
+.prose video, .prose iframe.yt { display: block; width: 100%; max-width: 100%; margin: 6px 0; border: 2px solid var(--box-line); background: #000; }
+.prose iframe.yt { aspect-ratio: 16 / 9; height: auto; }
 .prose hr { border: 0; border-top: 2px dashed var(--box-line); margin: 18px 0; }
 .prose p, .prose ul, .prose ol { margin: 0 0 14px; }
 .prose li { margin-bottom: 3px; }
