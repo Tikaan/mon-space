@@ -63,6 +63,11 @@ window.DATA = {
         "nom": "Mokubabyinnyc",
         "seed": 58,
         "photo": "img/daf6f9e83cf4a946c45cb6e2244bc5-mxayf5ml.jpg"
+      },
+      {
+        "nom": "ba_neige",
+        "seed": 3661,
+        "photo": "img/f4cd0440877d197478d37accc7d2cb-mxew4noj.jpg"
       }
     ],
     "chanson": {
