@@ -96,7 +96,7 @@ button, input, textarea { font: inherit; }
 img { max-width: 100%; display: block; }
 
 /* ---------- fond glitter : ciel de nuit ----------
-   tout le fond (dégradé, bande diagonale, étoiles, trame d'écran) est pré-dessiné
+   tout le fond (dégradé, arc-en-ciel, étoiles, trame d'écran) est pré-dessiné
    dans 2 <canvas> superposés par js/common.js ; on n'affiche que l'un ou l'autre.
    rien n'est recalculé au défilement (important pour la fluidité sous Firefox). */
 html.glitter body { background: #0a0418; }

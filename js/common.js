@@ -169,7 +169,7 @@ window.SB = (() => {
 
 /* ---------- ciel étoilé (fond du layout glitter) ----------
    tout le fond est pré-dessiné une fois dans 2 <canvas> fixes et superposés :
-   dégradé + bande diagonale + étoiles, dessinés en petit, compressés en JPEG très bas
+   dégradé + arc-en-ciel + étoiles, dessinés en petit, compressés en JPEG très bas
    de gamme puis agrandis (flou + artefacts, comme une vieille image trouvée sur internet),
    avec une trame d'écran par-dessus.
    animation façon GIF en 2 images (les étoiles tournent de 45°) : on montre l'un ou
@@ -206,16 +206,22 @@ window.SB = (() => {
       c.stroke();
       c.fillStyle = "#fff"; c.beginPath(); c.arc(x, y, L > 4 ? 1.3 : .8, 0, Math.PI * 2); c.fill();
     }
-    // le ciel derrière les étoiles : dégradé vertical par paliers + bande diagonale (118°)
+    // le ciel derrière les étoiles : dégradé vertical par paliers (+ arc-en-ciel discret si RAINBOW = true)
+    const RAINBOW = false;
     function sky(c, w, h) {
       const v = c.createLinearGradient(0, 0, 0, h);
       [["#1d0a46", 0, .25], ["#14063a", .25, .5], ["#0c0424", .5, .75], ["#07020f", .75, 1]].forEach(([col, a, b]) => { v.addColorStop(a, col); v.addColorStop(b, col); });
       c.fillStyle = v; c.fillRect(0, 0, w, h);
-      const ang = 118 * Math.PI / 180, dx = Math.sin(ang), dy = -Math.cos(ang);
-      const len = Math.abs(w * dx) + Math.abs(h * dy), cx = w / 2, cy = h / 2;
-      const g = c.createLinearGradient(cx - dx * len / 2, cy - dy * len / 2, cx + dx * len / 2, cy + dy * len / 2);
-      [["rgba(0,0,0,0)", 0, .34], ["rgba(190,150,255,.12)", .34, .42], ["rgba(255,140,235,.17)", .42, .5], ["rgba(120,230,255,.1)", .5, .58], ["rgba(0,0,0,0)", .58, 1]]
-        .forEach(([col, a, b]) => { g.addColorStop(a, col); g.addColorStop(b, col); });
+      if (!RAINBOW) return;
+      // arc-en-ciel discret centré sur le coin bas-droit : rouge à l'extérieur, violet à l'intérieur
+      // (le rouge s'arrête juste avant 1 : au-delà du rayon, le dégradé garde la dernière couleur, donc on finit transparent)
+      const R = Math.hypot(w, h) * .26, BAND = .099, IN = .99 - BAND * 7;
+      const g = c.createRadialGradient(w, h, 0, w, h, R);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(IN, "rgba(0,0,0,0)");
+      ["rgba(190,110,255,.17)", "rgba(110,120,255,.17)", "rgba(90,200,255,.16)", "rgba(110,255,150,.15)",
+       "rgba(255,240,110,.15)", "rgba(255,170,90,.16)", "rgba(255,90,130,.18)"]
+        .forEach((col, i) => { g.addColorStop(IN + i * BAND, col); g.addColorStop(IN + (i + 1) * BAND, col); });
+      g.addColorStop(.995, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0)");
       c.fillStyle = g; c.fillRect(0, 0, w, h);
     }
     // trame d'écran : une ligne sombre sur 3, horizontale et verticale
