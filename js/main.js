@@ -60,12 +60,14 @@
   const D_ = "img/deco/";
   const DECO = {
     // 1 et 2 à gauche, 3 et 4 à droite
-    stickers: [D_ + "sticker-licorne.png", D_ + "blinkie-rondoudou.gif", D_ + "sticker-ourson.png", D_ + "stamp-miku.gif"],
+    stickers: [D_ + "sticker-licorne.png", D_ + "stamp-k18.gif", D_ + "sticker-ourson.png", D_ + "stamp-miku.gif"],
     // 3 au-dessus du menu, 3 en dessous
     blinkies: [D_ + "blinkie-mcr.gif", D_ + "blinkie-online-friends.gif", D_ + "blinkie-run-away.gif",
       D_ + "blinkie-cuillere.gif", D_ + "blinkie-h8rz.gif", D_ + "blinkie-addicted-pc.gif"],
     // stamps sous la musique, dans la colonne de gauche
     stamps: [D_ + "stamp-etoiles.gif", D_ + "stamp-smiley.gif"],
+    // stamp à droite du titre dans « Musique de profil »
+    musique: D_ + "stamp-k19.gif",
     // encadré "Blog de …" sur l'accueil : un blinkie à gauche du titre, un à droite
     banniere: [D_ + "blinkie-welcome.gif", D_ + "stamp-monika.png"],
     // petits blinkies à côté des titres roses des encadrés (accueil + colonne de gauche)
@@ -197,7 +199,8 @@
   const playerBox = sub => box("Musique de profil", `<div class="pad player" id="player">
         <button class="play" type="button" id="playbtn" aria-label="Lancer la musique">▶</button>
         <div class="track"><b>${esc(S.chanson.titre)}</b><span>${esc(S.chanson.artiste)}${sub}</span>
-        <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></div>`);
+        <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+        ${DECO.musique ? `<img class="pstamp" src="${esc(DECO.musique)}" alt="" aria-hidden="true" width="99" height="56">` : ""}</div>`);
   const stamps = () => `<div class="stamps" aria-hidden="true">${DECO.stamps.map(s => `<img src="${esc(s)}" alt="" width="99" height="56">`).join("")}</div>`;
 
   function profileColumn() {
@@ -237,7 +240,7 @@
           <div class="marquee" aria-hidden="true"><span>✧ bienvenue sur mon space !! ✧ ${POSTS[0] ? `nouvel article : « ${esc(POSTS[0].titre)} » ✧ ` : ""}n'oublie pas de signer le livre d'or</span></div></section>
         ${bientot.length ? box(`${hdeco("Bientôt sur le blog", DECO.titres.bientot)} <a href="blog.html">(voir tout)</a>`, `<ul class="rows">${bientot.map(b =>
           `<li><span class="d">${esc(dateShort(b.date))}</span><span class="t">${esc(b.titre)}</span><span class="c">${esc(catName(b.cat))}</span></li>`).join("")}</ul>`) : ""}
-        ${box(`${hdeco("Derniers articles de " + esc(S.pseudo), DECO.titres.derniers)} <a href="blog.html">[S'abonner à ce blog]</a>`, `<div class="pad latest">
+        ${box(`${hdeco("Derniers articles de " + esc(S.pseudo), DECO.titres.derniers)} <a href="blog.html">(voir tout)</a>`, `<div class="pad latest">
           ${latest.length ? latest.map(p => `<p><span class="t">${esc(p.titre)}</span> (<a href="article.html#${esc(p.slug)}">lire la suite</a>)</p>`).join("") : `<p class="muted">pas encore d'article.</p>`}
           <a class="all" href="blog.html">[Voir tous les articles]</a></div>`)}
         ${box(hdeco(`À propos de ${esc(S.pseudo)}`, DECO.titres.apropos),`<div class="pad blurb">
