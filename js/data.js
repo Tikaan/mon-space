@@ -20,7 +20,7 @@ window.DATA = {
     "interets": [
       [
         "Général",
-        "écrire, dessiner des pixels, refaire mon layout, les vieux forums, la photo argentique"
+        "mes amis, écrire, refaire mon layout, les vieux forums et JJBA"
       ],
       [
         "Musique",
@@ -36,11 +36,11 @@ window.DATA = {
       ],
       [
         "Livres",
-        "Orgeuil et Préjugés, Le Petit Prince, Jojo's Bizarre Adventure"
+        "Le Petit Prince, Jojo's Bizarre Adventure"
       ],
       [
         "Héros",
-        "Hirohiko Araki et Matthew Carter (il a dessiné Verdana, respect éternel)"
+        "Hirohiko Araki et Son Goku"
       ]
     ],
     "amis": [
