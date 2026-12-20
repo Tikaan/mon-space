@@ -149,8 +149,14 @@
     const bmp = await createImageBitmap(file);
     const k = Math.min(1, maxW / bmp.width), c = document.createElement("canvas");
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-    const png = file.type === "image/png";
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    // on ne garde le PNG que s'il a de la transparence : une capture d'écran opaque passe en JPEG (5 à 10 fois plus léger)
+    let png = false;
+    if (file.type === "image/png" || file.type === "image/webp") {
+      const px = g.getImageData(0, 0, c.width, c.height).data;
+      for (let i = 3; i < px.length; i += 4) if (px[i] < 255) { png = true; break; }
+    }
     const blob = await new Promise(r => c.toBlob(r, png ? "image/png" : "image/jpeg", .85));
     return { blob, ext: png ? "png" : "jpg" };
   }

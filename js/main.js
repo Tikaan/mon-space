@@ -68,6 +68,8 @@
     stamps: [D_ + "stamp-etoiles.gif", D_ + "stamp-smiley.gif"],
     // stamp à droite du titre dans « Musique de profil »
     musique: D_ + "stamp-k19.gif",
+    // grande figurine sous les stamps, en bas de la colonne de gauche ("" = rien)
+    figurine: D_ + "figurine-monika.png",
     // encadré "Blog de …" sur l'accueil : un blinkie à gauche du titre, un à droite
     banniere: [D_ + "blinkie-welcome.gif", D_ + "stamp-monika.png"],
     // petits blinkies à côté des titres roses des encadrés (accueil + colonne de gauche)
@@ -201,7 +203,8 @@
         <div class="track"><b>${esc(S.chanson.titre)}</b><span>${esc(S.chanson.artiste)}${sub}</span>
         <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
         ${DECO.musique ? `<img class="pstamp" src="${esc(DECO.musique)}" alt="" aria-hidden="true" width="99" height="56">` : ""}</div>`);
-  const stamps = () => `<div class="stamps" aria-hidden="true">${DECO.stamps.map(s => `<img src="${esc(s)}" alt="" width="99" height="56">`).join("")}</div>`;
+  const stamps = () => `<div class="stamps" aria-hidden="true">${DECO.stamps.map(s => `<img src="${esc(s)}" alt="" width="99" height="56">`).join("")}</div>`
+    + (DECO.figurine ? `<img class="figurine" src="${esc(DECO.figurine)}" alt="" aria-hidden="true" loading="lazy">` : "");
 
   function profileColumn() {
     return `

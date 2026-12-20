@@ -63,7 +63,7 @@ window.SB = (() => {
     const id = ytId(u);
     if (id) return `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${id}" title="${a || "vidéo YouTube"}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     if (isVideo(u)) return `<video src="${safeUrl(u)}" controls preload="metadata" playsinline title="${a}"></video>`;
-    return `<img src="${safeUrl(u)}" alt="${a}" loading="lazy">`;
+    return `<img src="${safeUrl(u)}" alt="${a}" loading="lazy" decoding="async">`;
   }
   function inline(s) {
     const codes = [];
@@ -185,7 +185,11 @@ window.SB = (() => {
    l'autre canvas, sans rien redessiner, donc le défilement reste fluide.
    tout reste immobile si l'appareil demande moins d'animations, et rien ne tourne quand l'onglet est caché. */
 (() => {
+  // ciel étoilé désactivé : le fond du site est maintenant une image (img/deco/fond-site.webp, voir style.css).
+  // remets STARS = true pour le retrouver.
+  const STARS = false;
   const start = () => {
+    if (!STARS) return;
     const SCALE = 2, QUALITY = .22, SPEED = 500;   // réduction, qualité JPEG (0 à 1), durée d'une image (ms)
     const box = document.createElement("div");
     box.className = "starfield"; box.setAttribute("aria-hidden", "true");
@@ -295,4 +299,21 @@ window.SB = (() => {
     calm.addEventListener?.("change", run);
   };
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
+})();
+
+/* ---------- pointillés animés (layout glitter) ----------
+   3 images : on change juste la variable CSS --fourmis (0, 4, 8px) toutes les 0,5 s (voir style.css).
+   pas d'animation CSS en continu : le navigateur ne redessine les bordures que 2 fois par seconde,
+   rien ne tourne quand l'onglet est caché, et tout reste immobile si l'appareil demande moins d'animations. */
+(() => {
+  const root = document.documentElement, calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let f = 0, timer = 0;
+  const run = () => {
+    clearInterval(timer); timer = 0;
+    if (calm.matches || !root.classList.contains("glitter")) { root.style.removeProperty("--fourmis"); return; }
+    if (!document.hidden) timer = setInterval(() => { f = (f + 1) % 3; root.style.setProperty("--fourmis", f * 4 + "px"); }, 500);
+  };
+  run();
+  document.addEventListener("visibilitychange", run);
+  calm.addEventListener?.("change", run);
 })();
