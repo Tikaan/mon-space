@@ -317,3 +317,23 @@ window.SB = (() => {
   document.addEventListener("visibilitychange", run);
   calm.addEventListener?.("change", run);
 })();
+
+/* ---------- curseur animé : fait défiler les 16 images de la flèche arc-en-ciel (une boucle = 1,28 s) ----------
+   les images sont préchargées pour éviter tout clignotement ; l'animation s'arrête quand l'onglet est caché
+   ou si l'appareil demande moins d'animations (la flèche reste alors fixe). */
+(() => {
+  const root = document.documentElement, calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const base = new URL("img/curseur/", document.baseURI).href;
+  const frames = Array.from({ length: 16 }, (_, i) => {
+    const src = base + "fleche-" + i + ".png";
+    new Image().src = src;
+    return `url("${src}") 7 1, auto`;
+  });
+  let i = 0, timer = 0;
+  const run = () => {
+    clearInterval(timer); timer = 0;
+    if (calm.matches) { root.style.removeProperty("cursor"); return; }
+    if (!document.hidden) timer = setInterval(() => { i = (i + 1) % 16; root.style.cursor = frames[i]; }, 80);
+  };
+  run(); document.addEventListener("visibilitychange", run); calm.addEventListener?.("change", run);
+})();

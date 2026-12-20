@@ -445,23 +445,6 @@
     syncPlayer();
   }
 
-  /* ---------- paillettes au curseur (layout glitter) ---------- */
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let lastSpark = 0;
-  const SPARKS = ["✦", "✧", "★", "·"], SCOL = ["#ff4fd8", "#7ff6ff", "#fff200", "#7cff6b", "#ffffff"];
-  addEventListener("pointermove", e => {
-    if (calm.matches || !document.documentElement.classList.contains("glitter") || e.pointerType === "touch") return;
-    const now = performance.now();
-    if (now - lastSpark < 45) return;
-    lastSpark = now;
-    const s = document.createElement("span");
-    s.className = "spark";
-    s.textContent = SPARKS[Math.floor(Math.random() * SPARKS.length)];
-    s.style.cssText = `left:${e.clientX + 6}px;top:${e.clientY + 4}px;color:${SCOL[Math.floor(Math.random() * SCOL.length)]}`;
-    document.body.appendChild(s);
-    setTimeout(() => s.remove(), 800);
-  });
-
   /* ---------- clics partagés ---------- */
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-toast]");
