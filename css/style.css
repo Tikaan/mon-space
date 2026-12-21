@@ -170,7 +170,7 @@ html.glitter .nav a:hover { color: #fff200; }
 .grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 18px; align-items: start; }
 /* grand encadré qui contient tous les encadrés de la page (les deux colonnes) */
 #app.grid { border: var(--box-w) var(--box-style) var(--box-line); padding: 14px 14px 0; background: rgba(255, 255, 255, .55); box-shadow: var(--shadow); }
-html.glitter #app.grid { box-shadow: 0 0 0 1px #000; }   /* pas de lueur floue : trop coûteuse à redessiner sur un encadré aussi grand */
+html.glitter #app.grid { box-shadow: none; }
 
 /* ---------- encadrés ---------- */
 .box {
@@ -394,31 +394,35 @@ html.glitter .toast { background: #1b0b3a; color: #fff200; border: 2px dashed #f
 
 /* ---------- pointillés animés (layout glitter) ----------
    les bordures en pointillés des encadrés sont dessinées par un calque transparent posé par-dessus (::after) :
-   un seul dégradé répété par bord (un trait de 6px, un vide de 6px), et pas des centaines de petites tuiles,
-   ce qui compte beaucoup pour la fluidité du défilement sous Firefox.
-   le décalage --fourmis (0, 4 puis 8px) est changé toutes les 0,5 s par js/common.js : animation en 3 images,
-   comme un vieux GIF. les traits tournent dans le sens des aiguilles d'une montre.
+   un seul dégradé répété par bord, et pas des centaines de petites tuiles (fluide sous Firefox).
+   motif de 24px : un trait violet de 6px, un vide, un trait vert de 6px, un vide.
+   toutes les 0,5 s, js/common.js décale le motif de 12px (--fourmis = 0 ou 12px) : les traits ne bougent pas,
+   mais le violet et le vert s'échangent, comme un vieux GIF qui clignote.
    rien ne bouge si l'appareil demande moins d'animations. */
-html.glitter { --fourmis: 0px; }
+html.glitter { --fourmis: 0px; --c1: #9b3dff; --c2: var(--cell-ink); }   /* vert des intitulés (Auteur, Depuis…) */
 html.glitter .box:not(.plain), html.glitter #app.grid, html.glitter .nav-links {
-  --c: var(--box-line); --t: 2px; --bg: var(--box-bg);
+  --t: 2px; --bg: var(--box-bg);
   position: relative;
   border: var(--t) solid transparent;
-  background: var(--bg) padding-box;
+  background: var(--bg);   /* le fond passe aussi sous les pointillés : pas de liseré transparent autour */
+}
+html.glitter .box:not(.plain)::after, html.glitter #app.grid::after, html.glitter .nav-links::after,
+html.glitter .box > h2, html.glitter .box > h3.h {
+  --a: var(--fourmis); --b: calc(var(--fourmis) + 6px); --m: calc(var(--fourmis) + 12px);
+  --n: calc(var(--fourmis) + 18px); --e: calc(var(--fourmis) + 24px);
 }
 html.glitter .box:not(.plain)::after, html.glitter #app.grid::after, html.glitter .nav-links::after {
-  --a: var(--fourmis); --b: calc(var(--fourmis) + 6px); --e: calc(var(--fourmis) + 12px);
   content: ""; position: absolute; inset: calc(0px - var(--t)); z-index: 1; pointer-events: none;
   background:
-    repeating-linear-gradient(90deg,  var(--c) var(--a) var(--b), transparent var(--b) var(--e)) 0 0 / 100% var(--t) no-repeat,
-    repeating-linear-gradient(180deg, var(--c) var(--a) var(--b), transparent var(--b) var(--e)) 100% 0 / var(--t) 100% no-repeat,
-    repeating-linear-gradient(270deg, var(--c) var(--a) var(--b), transparent var(--b) var(--e)) 0 100% / 100% var(--t) no-repeat,
-    repeating-linear-gradient(0deg,   var(--c) var(--a) var(--b), transparent var(--b) var(--e)) 0 0 / var(--t) 100% no-repeat;
+    repeating-linear-gradient(90deg,  var(--c1) var(--a) var(--b), transparent var(--b) var(--m), var(--c2) var(--m) var(--n), transparent var(--n) var(--e)) 0 0 / 100% var(--t) no-repeat,
+    repeating-linear-gradient(180deg, var(--c1) var(--a) var(--b), transparent var(--b) var(--m), var(--c2) var(--m) var(--n), transparent var(--n) var(--e)) 100% 0 / var(--t) 100% no-repeat,
+    repeating-linear-gradient(270deg, var(--c1) var(--a) var(--b), transparent var(--b) var(--m), var(--c2) var(--m) var(--n), transparent var(--n) var(--e)) 0 100% / 100% var(--t) no-repeat,
+    repeating-linear-gradient(0deg,   var(--c1) var(--a) var(--b), transparent var(--b) var(--m), var(--c2) var(--m) var(--n), transparent var(--n) var(--e)) 0 0 / var(--t) 100% no-repeat;
 }
 html.glitter #app.grid { --bg: rgba(10, 4, 24, .85); }
-html.glitter .nav-links { --c: rgba(255, 255, 255, .6); --t: 1px; --bg: rgba(13, 5, 32, .72); }
-/* trait sous les titres des encadrés : il avance vers la droite */
+html.glitter .nav-links { --t: 1px; --bg: rgba(13, 5, 32, .72); }
+/* trait sous les titres des encadrés : mêmes couleurs, même clignotement */
 html.glitter .box > h2, html.glitter .box > h3.h {
   border-bottom: 0; padding-bottom: 7px;
-  background: repeating-linear-gradient(90deg, var(--head-line) var(--fourmis) calc(var(--fourmis) + 6px), transparent calc(var(--fourmis) + 6px) calc(var(--fourmis) + 12px)) 0 100% / 100% 2px no-repeat;
+  background: repeating-linear-gradient(90deg, var(--c1) var(--a) var(--b), transparent var(--b) var(--m), var(--c2) var(--m) var(--n), transparent var(--n) var(--e)) 0 100% / 100% 2px no-repeat;
 }

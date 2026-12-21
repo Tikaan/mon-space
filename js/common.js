@@ -302,7 +302,7 @@ window.SB = (() => {
 })();
 
 /* ---------- pointillés animés (layout glitter) ----------
-   3 images : on change juste la variable CSS --fourmis (0, 4, 8px) toutes les 0,5 s (voir style.css).
+   2 images : toutes les 0,5 s on décale la variable CSS --fourmis de 12px (voir style.css), ce qui échange violet et vert sur place.
    pas d'animation CSS en continu : le navigateur ne redessine les bordures que 2 fois par seconde,
    rien ne tourne quand l'onglet est caché, et tout reste immobile si l'appareil demande moins d'animations. */
 (() => {
@@ -311,7 +311,7 @@ window.SB = (() => {
   const run = () => {
     clearInterval(timer); timer = 0;
     if (calm.matches || !root.classList.contains("glitter")) { root.style.removeProperty("--fourmis"); return; }
-    if (!document.hidden) timer = setInterval(() => { f = (f + 1) % 3; root.style.setProperty("--fourmis", f * 4 + "px"); }, 500);
+    if (!document.hidden) timer = setInterval(() => { f = 1 - f; root.style.setProperty("--fourmis", f * 12 + "px"); }, 500);
   };
   run();
   document.addEventListener("visibilitychange", run);
