@@ -318,22 +318,25 @@ window.SB = (() => {
   calm.addEventListener?.("change", run);
 })();
 
-/* ---------- curseur animé : fait défiler les 16 images de la flèche arc-en-ciel (une boucle = 1,28 s) ----------
+/* ---------- curseur animé : fait défiler les 16 images de la flèche et de la main arc-en-ciel (une boucle = 1,28 s) ----------
    les images sont préchargées pour éviter tout clignotement ; l'animation s'arrête quand l'onglet est caché
-   ou si l'appareil demande moins d'animations (la flèche reste alors fixe). */
+   ou si l'appareil demande moins d'animations (le curseur reste alors fixe). */
 (() => {
   const root = document.documentElement, calm = matchMedia("(prefers-reduced-motion: reduce)");
   const base = new URL("img/curseur/", document.baseURI).href;
-  const frames = Array.from({ length: 16 }, (_, i) => {
-    const src = base + "fleche-" + i + ".png";
+  const load = (name, x, y, fallback) => Array.from({ length: 16 }, (_, i) => {
+    const src = base + name + "-" + i + ".png";
     new Image().src = src;
-    return `url("${src}") 7 1, auto`;
+    return `url("${src}") ${x} ${y}, ${fallback}`;
   });
+  const fleche = load("fleche", 0, 0, "auto"), main = load("main", 5, 0, "pointer");
   let i = 0, timer = 0;
+  const show = () => { root.style.cursor = fleche[i]; root.style.setProperty("--main", main[i]); };
   const run = () => {
     clearInterval(timer); timer = 0;
-    if (calm.matches) { root.style.removeProperty("cursor"); return; }
-    if (!document.hidden) timer = setInterval(() => { i = (i + 1) % 16; root.style.cursor = frames[i]; }, 80);
+    if (calm.matches) { root.classList.remove("curseur-anime"); root.style.removeProperty("cursor"); return; }
+    root.classList.add("curseur-anime"); show();
+    if (!document.hidden) timer = setInterval(() => { i = (i + 1) % 16; show(); }, 80);
   };
   run(); document.addEventListener("visibilitychange", run); calm.addEventListener?.("change", run);
 })();
