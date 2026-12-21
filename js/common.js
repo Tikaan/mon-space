@@ -185,7 +185,7 @@ window.SB = (() => {
    l'autre canvas, sans rien redessiner, donc le défilement reste fluide.
    tout reste immobile si l'appareil demande moins d'animations, et rien ne tourne quand l'onglet est caché. */
 (() => {
-  // ciel étoilé désactivé : le fond du site est maintenant une image (img/deco/fond-site.webp, voir style.css).
+  // ciel étoilé désactivé : le fond du site est maintenant une image (img/deco/fond-ecran.webp, voir style.css).
   // remets STARS = true pour le retrouver.
   const STARS = false;
   const start = () => {
