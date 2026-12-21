@@ -15,7 +15,7 @@ window.DATA = {
     "depuis": "2026-09-01",
     "compteurDepart": 0,
     "url": "https://tikaan.github.io/mon-space/index.html",
-    "apropos": "salut !! moi c'est badis, étudiant en information et digital. ici je poste mon journal, mes playlists et globalement tout ce qui m'intéresse. j'adore les années 2000, les fonds étoilés et les blinkies. installe-toi, laisse un com ★",
+    "apropos": "salut !! moi c'est badis, étudiant en information et digital. ici je poste mon journal, mes playlists et globalement tout ce qui m'intéresse. installe-toi, laisse un com ★",
     "rencontrer": "des gens stylés et cool et qui aiment jojo.",
     "interets": [
       [
