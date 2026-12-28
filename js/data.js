@@ -75,18 +75,7 @@ window.DATA = {
       "artiste": "Hatsune Miku",
       "fichier": "audio/video-project-20-mxay5gj7.m4a"
     },
-    "bientot": [
-      {
-        "date": "2026-12-12",
-        "titre": "mes vœux pour 2027",
-        "cat": "journal"
-      },
-      {
-        "date": "2026-12-31",
-        "titre": "le grand récap de l'année + top 8 des chansons",
-        "cat": "musique"
-      }
-    ],
+    "bientot": [],
     "blinkies": [
       "weird kid",
       "♥ verdana ♥",
